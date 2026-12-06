@@ -1,5 +1,5 @@
 import type { BusinessHours, Cadence, Occurrence, SeasonName, Task } from '../data/types';
-import { isWorkDay } from './hours';
+import { isWorkDay, setDayOnly } from './hours';
 import { LAST_DAY, MONTHS, SEASONS, SEASON_LABEL, WEEKDAYS } from './tasks';
 import {
   addDays,
@@ -378,6 +378,9 @@ export function buildToday(input: TodayInput): TodayView {
     } else if (carried) {
       row = { task, inst: occInstance(carried), kind: 'picked', done: false, planned: true, priority: false, carriedPick: true, tag: null };
     }
+
+    // Weekend set to set-day tasks only: earlier picks wait for the next weekday
+    if (row?.carriedPick && setDayOnly(T, cal.businessHours)) row = null;
 
     if (row) {
       row.tag = tagFor(row, T);

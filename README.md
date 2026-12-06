@@ -60,6 +60,9 @@ All data stays on the phone (IndexedDB). Every row has `id/createdAt/updatedAt/d
 - The household's week: Plan Settings → Weekdays (businessHours.workDays, default Mon–Fri); the other days are its
   weekend and use the weekend hours. "Opening and Closing on weekends" (businessHours.weekendRoutines, default on):
   when off, a weekend day has no Opening/Closing and "Plan my day" is available right away.
+  "In Progress on weekends" (businessHours.weekendSetDayOnly, default All tasks): "Set-day tasks only" hides
+  picks carried over from earlier days (they come back on the next weekday) and skips the Build Your Day pop-up;
+  set-day and pushed tasks, and "Plan my day", stay.
 - Tap an In Progress task row (not its circle) for: Push to a later date, Skip this <cycle> (with an optional reason), Edit task.
   Skips are stored as Occurrence.status "deferred"; only "Not needed this time", "No time" and "Other" can lead to a
   "change how often" suggestion.

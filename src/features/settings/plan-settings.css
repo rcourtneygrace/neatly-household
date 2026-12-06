@@ -24,6 +24,12 @@
 .plan-settings__toggle--weekend {
   margin-bottom: 16px;
 }
+.plan-settings__weekend-tasks {
+  margin-bottom: 8px;
+}
+.plan-settings__weekend-tasks .weekday-picker__hint {
+  margin-top: -4px;
+}
 .plan-settings__toggle .toggle-row {
   min-height: 72px;
   background: var(--surface-card);

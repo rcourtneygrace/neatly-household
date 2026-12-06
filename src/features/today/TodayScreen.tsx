@@ -21,7 +21,7 @@ import {
 } from '../../data/today';
 import type { RoutineTemplate } from '../../data/types';
 import { useHouseholdDay } from '../../data/day';
-import { closingTime, hoursOn, routinesOn } from '../../domain/hours';
+import { closingTime, hoursOn, routinesOn, setDayOnly } from '../../domain/hours';
 import { dayOffMessage, holidayOn, yearlyHolidays } from '../../domain/holidays';
 import { addDays, clockTime, fromDay, weekdayDate, hhmmLabel, longDate, toDay, type Day } from '../../domain/dates';
 import { buildToday, dayOffOn, plainMeta, type TodayItem, type TodayView } from '../../domain/schedule';
@@ -99,7 +99,7 @@ function Today({ data, now, T }: { data: TodayData; now: Date; T: Day }) {
   const onMarkOpening = async () => {
     await completeOpening(T);
     // Build Your Day opens once a day, right after Opening (never on vacation)
-    if (!log?.dayBuilt && !log?.dayDismissed) setBuilding(true);
+    if (!log?.dayBuilt && !log?.dayDismissed && !setDayOnly(T, household.businessHours)) setBuilding(true);
   };
   const onMarkClosing = async () => {
     const all = [...view.daily, ...view.inProgress];

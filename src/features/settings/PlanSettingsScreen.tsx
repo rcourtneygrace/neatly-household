@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Icon } from '../../ui';
 import { goBack } from '../../ui/goBack';
-import { Toggle } from '../../ui/controls';
+import { ChoiceGroup, Toggle } from '../../ui/controls';
 import { updateHousehold, useHousehold } from '../../data/hooks';
 import type { Household, Weekday } from '../../data/types';
 import { MONTHS, WEEKDAYS, WEEKDAYS_SHORT, seasonsSummary, weekendText } from '../../domain/tasks';
@@ -26,6 +26,7 @@ function PlanSettingsForm({ household }: { household: Household }) {
   const [clearWhenChecked, setClear] = useState(household.clearWhenChecked);
   const [workDays, setWorkDays] = useState<Weekday[]>(() => workDaysOf(household.businessHours));
   const [weekendRoutines, setWeekendRoutines] = useState(household.businessHours.weekendRoutines !== false);
+  const [setDayOnly, setSetDayOnly] = useState(!!household.businessHours.weekendSetDayOnly);
   const [error, setError] = useState<string>();
   const weekendDays = ([0, 1, 2, 3, 4, 5, 6] as Weekday[]).filter((d) => !workDays.includes(d));
   // The day picker runs from the week's first day
@@ -40,7 +41,7 @@ function PlanSettingsForm({ household }: { household: Household }) {
     monthStart,
     yearStart,
     clearWhenChecked,
-    businessHours: { ...household.businessHours, workDays, weekendRoutines },
+    businessHours: { ...household.businessHours, workDays, weekendRoutines, weekendSetDayOnly: setDayOnly },
   });
   const onSave = async () => {
     if (workDays.length === 0) {
@@ -110,6 +111,21 @@ function PlanSettingsForm({ household }: { household: Household }) {
             checked={weekendRoutines}
             onChange={setWeekendRoutines}
           />
+        </div>
+      )}
+
+      {weekendDays.length > 0 && (
+        <div className="plan-settings__weekend-tasks">
+          <ChoiceGroup
+            label="In Progress on weekends"
+            value={setDayOnly ? 'setDay' : 'all'}
+            choices={[
+              { value: 'all', label: 'All tasks' },
+              { value: 'setDay', label: 'Set-day tasks only' },
+            ]}
+            onChange={(v) => setSetDayOnly(v === 'setDay')}
+          />
+          {setDayOnly && <p className="weekday-picker__hint">Only tasks set for that day. Plan my day is still there.</p>}
         </div>
       )}
 

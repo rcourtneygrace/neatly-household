@@ -27,6 +27,8 @@ export interface BusinessHours {
   workDays?: Weekday[];
   /** Opening and Closing show on weekend days too. Missing: on. */
   weekendRoutines?: boolean;
+  /** On weekend days, In Progress shows only tasks set (or pushed) to that day. Missing: off (all). */
+  weekendSetDayOnly?: boolean;
 }
 
 export interface Household extends SyncFields {

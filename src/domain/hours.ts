@@ -26,6 +26,11 @@ export function routinesOn(day: Day, h: BusinessHours): boolean {
   return isWorkDay(day, h) || h.weekendRoutines !== false;
 }
 
+/** A weekend day where In Progress shows only set-day tasks (no carried-over picks, no Build Your Day pop-up). */
+export function setDayOnly(day: Day, h: BusinessHours | undefined): boolean {
+  return !!h?.weekendSetDayOnly && !isWorkDay(day, h);
+}
+
 export function hoursOn(day: Day, h: BusinessHours): { open: string; close: string } {
   const weekend = !isWorkDay(day, h);
   return weekend ? { open: h.weekendOpen, close: h.weekendClose } : { open: h.weekdayOpen, close: h.weekdayClose };

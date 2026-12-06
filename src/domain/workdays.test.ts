@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { BusinessHours, Task } from '../data/types';
-import { hoursOn, isWorkDay, routinesOn } from './hours';
+import { hoursOn, isWorkDay, routinesOn, setDayOnly } from './hours';
 import { buildToday, type PlanCalendar } from './schedule';
 import { instancesBetween } from './analysis';
 import { cleanTiming, daysText, weekendText, previewText, scheduleLabel, SEASON_PRESETS } from './tasks';
@@ -98,5 +98,29 @@ describe('daily timing text', () => {
     expect(previewText({ cadence: 'daily', timingMode: 'specific', timingValue: 'weekends' }, [2, 3, 4, 5, 6], 0)).toContain(
       'every weekend day (Sun and Mon)',
     );
+  });
+});
+
+describe('In Progress on weekends: set-day tasks only', () => {
+  const weekly = (id: string, wd: number): Task => ({ ...daily(id, null), cadence: 'weekly', timingMode: 'specific', timingValue: [wd] });
+  const setDay = weekly('setDay', 0); // Sundays
+  const picked = weekly('picked', 3); // Wednesdays, picked Saturday and not done
+  const pick = { id: 'o1', createdAt: '', updatedAt: '', taskId: 'picked', periodStart: '2026-10-21', periodEnd: '2026-10-21', dueDate: '2026-10-21', plannedFor: SAT, status: 'open' as const };
+  const ids = (day: string, h: BusinessHours) =>
+    buildToday({ today: day, tasks: [setDay, picked], occurrences: [pick], cal: { ...cal, businessHours: h }, clearWhenChecked: false, openedDays: new Set() })
+      .inProgress.map((i) => i.task.id)
+      .sort();
+  const quiet = { ...hours, weekendSetDayOnly: true };
+
+  it('is off by default: earlier picks carry over', () => {
+    expect(ids(SUN, hours)).toEqual(['picked', 'setDay']);
+  });
+  it('shows only set-day tasks on a weekend day', () => {
+    expect(setDayOnly(SUN, quiet)).toBe(true);
+    expect(ids(SUN, quiet)).toEqual(['setDay']);
+  });
+  it('leaves weekdays as they are', () => {
+    expect(setDayOnly(TUE, quiet)).toBe(false);
+    expect(ids(TUE, quiet)).toContain('picked');
   });
 });
