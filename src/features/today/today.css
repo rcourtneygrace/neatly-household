@@ -162,6 +162,14 @@
   opacity: 0.9;
 }
 
+.opened-banner--weekend {
+  background: var(--surface-tint);
+  color: var(--teal-700);
+}
+.opened-banner--weekend .opened-banner__icon {
+  color: var(--brand-teal);
+}
+
 /* Sections */
 .today-section__head {
   display: flex;

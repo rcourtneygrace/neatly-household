@@ -189,6 +189,7 @@ function Today({ data, now, T }: { data: TodayData; now: Date; T: Day }) {
             <RoutineCard routine={data.routines.opening} type="opening" onComplete={onMarkOpening} />
           )}
           {opened && <OpenedBanner at={log?.openingAt} />}
+          {!routines && !opened && <WeekendBanner />}
           {showClosing && <RoutineCard routine={data.routines.closing} type="closing" onComplete={onMarkClosing} />}
 
           {view.daily.length > 0 && (
@@ -405,6 +406,21 @@ function OpenedBanner({ at }: { at?: string | null }) {
         {at && <p className="opened-banner__sub">Checked in at {clockTime(new Date(at))}</p>}
       </div>
       <Icon name="check" size={22} />
+    </div>
+  );
+}
+
+/** A weekend day with Opening and Closing turned off (Settings → Plan settings) */
+function WeekendBanner() {
+  return (
+    <div className="opened-banner opened-banner--weekend" role="status">
+      <span className="opened-banner__icon">
+        <Icon name="leaf" size={22} />
+      </span>
+      <div className="opened-banner__text">
+        <p className="opened-banner__title">It&rsquo;s the weekend</p>
+        <p className="opened-banner__sub">Your load is lighter today.</p>
+      </div>
     </div>
   );
 }
