@@ -86,6 +86,8 @@ function Today({ data, now, T }: { data: TodayData; now: Date; T: Day }) {
   // A weekend day with Opening and Closing turned off (Settings → Plan settings): the day is simply open
   const routines = routinesOn(T, household.businessHours);
   const ready = opened || !routines;
+  // Weekend set to set-day tasks only: "Add a task" instead of Build Your Day
+  const addMode = setDayOnly(T, household.businessHours);
   const showClosing = routines && closingTime(now, T, household.businessHours);
   const trip = data.vacations.find(
     (v) => v.kind !== 'dayOff' && v.startDate <= T && (v.endDate === null || v.endDate >= T),
@@ -202,7 +204,7 @@ function Today({ data, now, T }: { data: TodayData; now: Date; T: Day }) {
                 </h2>
                 {ready && (
                   <button type="button" className="today-section__action" onClick={() => setBuilding(true)}>
-                    {log?.dayBuilt ? 'Edit my day' : 'Plan my day'}
+                    {addMode ? 'Add a task' : log?.dayBuilt ? 'Edit my day' : 'Plan my day'}
                   </button>
                 )}
               </div>
@@ -219,7 +221,7 @@ function Today({ data, now, T }: { data: TodayData; now: Date; T: Day }) {
                   ) : log?.dayBuilt ? (
                     'All clear for today.'
                   ) : (
-                    'Nothing on your list yet. Plan my day to pick a few.'
+                    addMode ? 'Nothing set for today.' : 'Nothing on your list yet. Plan my day to pick a few.'
                   )}
                 </p>
               ) : (
@@ -273,6 +275,7 @@ function Today({ data, now, T }: { data: TodayData; now: Date; T: Day }) {
           T={T}
           dayLogs={data.dayLogs}
           edit={!!log?.dayBuilt}
+          addMode={addMode}
           deptName={deptName}
           onClose={async (applied) => {
             setBuilding(false);

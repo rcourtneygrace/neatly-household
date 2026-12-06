@@ -48,6 +48,7 @@ export function BuildYourDay({
   T,
   dayLogs,
   edit,
+  addMode = false,
   deptName,
   onClose,
   onDone,
@@ -56,6 +57,8 @@ export function BuildYourDay({
   T: Day;
   dayLogs: DayLog[];
   edit: boolean;
+  /** A weekend set to set-day tasks only: "Add a task", with nothing checked ahead of time */
+  addMode?: boolean;
   deptName: (id: string) => string;
   /** applied = changes were saved (Edit my day applies on close) */
   onClose: (applied: boolean) => void;
@@ -81,9 +84,10 @@ export function BuildYourDay({
   const { locked, currentPicks, carried, steps } = snap;
   const all = useMemo(() => [...steps.flatMap((s) => s.items), ...carried], [steps, carried]);
 
-  const [picked, setPicked] = useState<Set<string>>(
-    () =>
-      new Set([
+  const [picked, setPicked] = useState<Set<string>>(() =>
+    addMode
+      ? new Set(currentPicks.filter((i) => !i.carriedPick).map((i) => i.task.id)) // only what was added today
+      : new Set([
         ...view.offers.filter((i) => i.priority).map((i) => i.task.id), // Priority pre-checked, never forced
         ...currentPicks.map((i) => i.task.id),
       ]),
@@ -136,7 +140,7 @@ export function BuildYourDay({
     return (
       <Shell onClose={close}>
         <div className="byd__head">
-          <p className="byd__step">Build your day</p>
+          <p className="byd__step">{addMode ? 'Add a task' : 'Build your day'}</p>
           <h2 id="byd-title" className="byd__title">
             Nothing to choose today
           </h2>
@@ -185,13 +189,16 @@ export function BuildYourDay({
         ) : (
           <>
             <p className="byd__step">
-              Step {step + 1} of 4 · {CADENCE_LABEL[current.cadence]}
+              {addMode ? 'Add a task · ' : `Step ${step + 1} of 4 · `}
+              {CADENCE_LABEL[current.cadence]}
             </p>
             <h2 id="byd-title" className="byd__title">
               {STEP_TITLE[current.cadence]}
             </h2>
             <p className="byd__intro">
-              Pick what you&rsquo;d like to do today. The rest stay for later this {PERIOD_WORD[current.cadence]}.
+              {addMode
+                ? 'Pick anything you\u2019d like to add today.'
+                : `Pick what you\u2019d like to do today. The rest stay for later this ${PERIOD_WORD[current.cadence]}.`}
               {hasPriority && ' Priority tasks were missed last time.'}
             </p>
           </>
@@ -286,7 +293,7 @@ export function BuildYourDay({
             )
           )}
           <button type="button" className="save-button byd__next" onClick={advance}>
-            {isLast ? 'Build my day' : `Next: ${CADENCE_LABEL[steps[nextStep].cadence]}`}
+            {isLast ? (addMode ? 'Add to today' : 'Build my day') : `Next: ${CADENCE_LABEL[steps[nextStep].cadence]}`}
           </button>
         </div>
       </div>
