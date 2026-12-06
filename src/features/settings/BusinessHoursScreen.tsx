@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Icon } from '../../ui';
+import { TimeField } from '../../ui/DateField';
 import { goBack } from '../../ui/goBack';
 import { updateHousehold, useHousehold } from '../../data/hooks';
 import type { BusinessHours, Household, Weekday } from '../../data/types';
@@ -46,8 +47,8 @@ function HoursForm({ household }: { household: Household }) {
             Weekdays · {daysText(workDays, household.weekStart)}
           </h2>
           <div className="settings__hours">
-            <HourField label="Open" value={hours.weekdayOpen} onChange={(v) => set('weekdayOpen', v)} />
-            <HourField label="Close" value={hours.weekdayClose} onChange={(v) => set('weekdayClose', v)} />
+            <HourField label="Open" section="Weekdays" value={hours.weekdayOpen} onChange={(v) => set('weekdayOpen', v)} />
+            <HourField label="Close" section="Weekdays" value={hours.weekdayClose} onChange={(v) => set('weekdayClose', v)} />
           </div>
         </section>
         {weekend.length > 0 && (
@@ -56,8 +57,8 @@ function HoursForm({ household }: { household: Household }) {
               Weekend · {weekendText(workDays)}
             </h2>
             <div className="settings__hours">
-              <HourField label="Open" value={hours.weekendOpen} onChange={(v) => set('weekendOpen', v)} />
-              <HourField label="Close" value={hours.weekendClose} onChange={(v) => set('weekendClose', v)} />
+              <HourField label="Open" section="Weekend" value={hours.weekendOpen} onChange={(v) => set('weekendOpen', v)} />
+              <HourField label="Close" section="Weekend" value={hours.weekendClose} onChange={(v) => set('weekendClose', v)} />
             </div>
           </section>
         )}
@@ -70,11 +71,23 @@ function HoursForm({ household }: { household: Household }) {
   );
 }
 
-function HourField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+function HourField({
+  label,
+  section,
+  value,
+  onChange,
+}: {
+  label: string;
+  section: string;
+  value: string;
+  onChange: (v: string) => void;
+}) {
   return (
-    <label className="field">
-      <span className="field__label">{label}</span>
-      <input className="text-input" type="time" value={value} onChange={(e) => onChange(e.target.value)} />
-    </label>
+    <div className="field">
+      <span className="field__label" aria-hidden>
+        {label}
+      </span>
+      <TimeField value={value} onChange={onChange} label={`${section} ${label.toLowerCase()} time`} />
+    </div>
   );
 }
