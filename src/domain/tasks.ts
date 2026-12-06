@@ -1,4 +1,4 @@
-import type { Cadence, SeasonName, SeasonPreset, Task, TimingMode, TimingValue } from '../data/types';
+import type { Cadence, DailyDays, SeasonName, SeasonPreset, Task, TimingMode, TimingValue } from '../data/types';
 
 /** Pure task logic for the Plan tab: labels, previews, timing defaults and seasons. */
 
@@ -75,6 +75,42 @@ export function timingChoices(cadence: Cadence): { specific: string; every: stri
   }
 }
 
+/** Daily tasks: every day, or only on the household's weekdays or weekend (Plan Settings). */
+export const DAILY_DAYS: { value: DailyDays | 'every'; label: string }[] = [
+  { value: 'every', label: 'Every day' },
+  { value: 'weekdays', label: 'Weekdays only' },
+  { value: 'weekends', label: 'Weekends only' },
+];
+
+export function dailyTiming(days: DailyDays | 'every'): Timing {
+  return days === 'every'
+    ? { cadence: 'daily', timingMode: 'every', timingValue: null }
+    : { cadence: 'daily', timingMode: 'specific', timingValue: days };
+}
+
+export function dailyDaysOf(t: Timing): DailyDays | null {
+  return t.timingValue === 'weekdays' || t.timingValue === 'weekends' ? t.timingValue : null;
+}
+
+/** "Tue – Sat", "Mon, Wed and Fri", "Sun and Mon": a set of weekdays, in week order. */
+export function daysText(days: number[], weekStart = 1): string {
+  const order = Array.from({ length: 7 }, (_, i) => (weekStart + i) % 7).filter((d) => days.includes(d));
+  if (order.length === 0) return 'None';
+  if (order.length === 7) return 'Every day';
+  // A run of 3 or more days in a row reads as a range
+  const pos = order.map((d) => (d - weekStart + 7) % 7);
+  const run = order.length >= 3 && pos.every((p, i) => i === 0 || p === pos[i - 1] + 1);
+  if (run) return `${WEEKDAYS_SHORT[order[0]]} – ${WEEKDAYS_SHORT[order[order.length - 1]]}`;
+  return listText(order.map((d) => WEEKDAYS_SHORT[d]));
+}
+
+/** The household's weekend days, read from the day after its last weekday: "Sat and Sun", "Sun and Mon". */
+export function weekendText(workDays: number[]): string {
+  const weekend = [0, 1, 2, 3, 4, 5, 6].filter((d) => !workDays.includes(d));
+  const first = weekend.find((d) => workDays.includes((d + 6) % 7)) ?? weekend[0] ?? 0;
+  return daysText(weekend, first);
+}
+
 /** The calm card shown when the timing is "every" (Figma: "Once a month · Do it any time…"). */
 export function everyInfo(cadence: Cadence): { title: string; body: string } | null {
   switch (cadence) {
@@ -124,7 +160,7 @@ export function defaultTiming(
 /** Short schedule text used on Plan rows (Figma: "Every day", "Wednesdays", "Once every month", "Every Fall"). */
 export function scheduleLabel(t: Timing): string {
   const v = t.timingValue;
-  if (t.cadence === 'daily') return 'Every day';
+  if (t.cadence === 'daily') return { weekdays: 'Weekdays', weekends: 'Weekends', none: 'Every day' }[dailyDaysOf(t) ?? 'none'];
   if (t.timingMode === 'every' || v === null) {
     return { weekly: 'Once every week', monthly: 'Once every month', seasonal: 'Once every season', yearly: 'Once every year' }[
       t.cadence
@@ -143,9 +179,15 @@ export function scheduleLabel(t: Timing): string {
 }
 
 /** The "How this will show up" sentence (wording from the Figma Edit task screens). */
-export function previewText(t: Timing): string {
+export function previewText(t: Timing, workDays?: number[], weekStart?: number): string {
   const v = t.timingValue;
-  if (t.cadence === 'daily') return 'Appears every day. Unfinished tasks roll over as Priority.';
+  if (t.cadence === 'daily') {
+    const days = dailyDaysOf(t);
+    if (!days || !workDays) return 'Appears every day. Unfinished tasks roll over as Priority.';
+    const which = days === 'weekdays' ? 'weekday' : 'weekend day';
+    const on = days === 'weekdays' ? daysText(workDays, weekStart) : weekendText(workDays);
+    return `Appears every ${which} (${on}). Unfinished tasks roll over as Priority the next day it appears.`;
+  }
   if (t.timingMode === 'every' || v === null) {
     switch (t.cadence) {
       case 'weekly':
@@ -188,7 +230,11 @@ export function timingIsComplete(t: Timing): boolean {
 }
 
 export function cleanTiming(t: Timing): Timing {
-  if (t.cadence === 'daily' || t.timingMode === 'every') return { cadence: t.cadence, timingMode: 'every', timingValue: null };
+  if (t.cadence === 'daily') {
+    const days = dailyDaysOf(t);
+    return days ? { cadence: 'daily', timingMode: 'specific', timingValue: days } : { cadence: 'daily', timingMode: 'every', timingValue: null };
+  }
+  if (t.timingMode === 'every') return { cadence: t.cadence, timingMode: 'every', timingValue: null };
   return t;
 }
 

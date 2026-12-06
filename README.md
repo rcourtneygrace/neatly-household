@@ -55,7 +55,11 @@ All data stays on the phone (IndexedDB). Every row has `id/createdAt/updatedAt/d
 - Today shows only today's list: tasks fixed for today (a set day that is today, or pushed there), Build Your Day
   picks (unfinished picks carry over as "Carried over") and daily tasks. Everything else is offered in Build Your Day:
   weekly set days up to 2 days ahead, monthly up to 4, plus "every …" tasks and Priority (missed) ones, max 5 rows a step.
-- Daily tasks have only their check: no actions sheet.
+- Daily tasks have only their check: no actions sheet. Timing: Every day, Weekdays only or Weekends only
+  (timingValue "weekdays"/"weekends"). They roll over as Priority only from a day they showed on.
+- The household's week: Plan Settings → Weekdays (businessHours.workDays, default Mon–Fri); the other days are its
+  weekend and use the weekend hours. "Opening and Closing on weekends" (businessHours.weekendRoutines, default on):
+  when off, a weekend day has no Opening/Closing and "Plan my day" is available right away.
 - Tap an In Progress task row (not its circle) for: Push to a later date, Skip this <cycle> (with an optional reason), Edit task.
   Skips are stored as Occurrence.status "deferred"; only "Not needed this time", "No time" and "Other" can lead to a
   "change how often" suggestion.

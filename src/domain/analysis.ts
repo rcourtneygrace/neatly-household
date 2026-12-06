@@ -1,6 +1,6 @@
 import type { Cadence, DayLog, Department, Occurrence, Task } from '../data/types';
 import { addDays, fromDay, toDay, weekdayOf, type Day } from './dates';
-import { doneDay, inVacation, instancesAround, windowEnd, occKey, type Instance, type PlanCalendar, type VacationSpan } from './schedule';
+import { dailyOn, doneDay, inVacation, instancesAround, windowEnd, occKey, type Instance, type PlanCalendar, type VacationSpan } from './schedule';
 import { CADENCE_LABEL, WEEKDAYS } from './tasks';
 
 /**
@@ -49,7 +49,7 @@ export interface Judged {
 export function instancesBetween(task: Task, from: Day, to: Day, cal: PlanCalendar): Instance[] {
   if (task.cadence === 'daily') {
     const out: Instance[] = [];
-    for (let d = from; d <= to; d = addDays(d, 1)) out.push({ key: d, start: d, end: d, due: null });
+    for (let d = from; d <= to; d = addDays(d, 1)) if (dailyOn(task, d, cal)) out.push({ key: d, start: d, end: d, due: null });
     return out;
   }
   const map = new Map<Day, Instance>();

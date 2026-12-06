@@ -7,8 +7,10 @@ import { ChoiceGroup, Toggle } from '../../ui/controls';
 import { useHousehold } from '../../data/hooks';
 import { deleteTask, saveTask, useDepartments, useTask } from '../../data/tasks';
 import type { Cadence, Department, Household, SeasonName, Task, TimingMode } from '../../data/types';
+import { workDaysOf } from '../../domain/hours';
 import {
   CADENCES,
+  DAILY_DAYS,
   CADENCE_LABEL,
   MONTHLY_RUNWAY,
   MONTHS,
@@ -18,6 +20,8 @@ import {
   SEASON_LABEL,
   WEEKDAYS,
   WEEKDAYS_SHORT,
+  dailyDaysOf,
+  dailyTiming,
   defaultTiming,
   everyInfo,
   monthDayLabel,
@@ -183,6 +187,16 @@ function TaskForm({ existing, departments, household }: { existing?: Task; depar
           />
         )}
 
+        {timing.cadence === 'daily' && (
+          <ChoiceGroup
+            label="Timing"
+            value={dailyDaysOf(timing) ?? 'every'}
+            columns={3}
+            choices={DAILY_DAYS}
+            onChange={(d) => setTiming(dailyTiming(d))}
+          />
+        )}
+
         {specific && timing.cadence === 'weekly' && (
           <ChoiceGroup
             label="Day of the week"
@@ -247,7 +261,7 @@ function TaskForm({ existing, departments, household }: { existing?: Task; depar
 
         <div className="show-up" aria-live="polite">
           <p className="show-up__title">How this will show up</p>
-          <p className="show-up__text">{previewText(timing)}</p>
+          <p className="show-up__text">{previewText(timing, workDaysOf(household.businessHours), household.weekStart)}</p>
           {specific && timing.cadence === 'monthly' && (
             <dl className="runway">
               {MONTHLY_RUNWAY.map((r) => (

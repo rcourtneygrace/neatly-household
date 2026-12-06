@@ -21,7 +21,7 @@ import {
 } from '../../data/today';
 import type { RoutineTemplate } from '../../data/types';
 import { useHouseholdDay } from '../../data/day';
-import { closingTime, hoursOn } from '../../domain/hours';
+import { closingTime, hoursOn, routinesOn } from '../../domain/hours';
 import { dayOffMessage, holidayOn, yearlyHolidays } from '../../domain/holidays';
 import { addDays, clockTime, fromDay, weekdayDate, hhmmLabel, longDate, toDay, type Day } from '../../domain/dates';
 import { buildToday, dayOffOn, plainMeta, type TodayItem, type TodayView } from '../../domain/schedule';
@@ -83,7 +83,10 @@ function Today({ data, now, T }: { data: TodayData; now: Date; T: Day }) {
   const opened = log?.openingStatus === 'done';
   const closed = log?.closingStatus === 'done';
   // Closing: from an hour before close until the next opening
-  const showClosing = closingTime(now, T, household.businessHours);
+  // A weekend day with Opening and Closing turned off (Settings → Plan settings): the day is simply open
+  const routines = routinesOn(T, household.businessHours);
+  const ready = opened || !routines;
+  const showClosing = routines && closingTime(now, T, household.businessHours);
   const trip = data.vacations.find(
     (v) => v.kind !== 'dayOff' && v.startDate <= T && (v.endDate === null || v.endDate >= T),
   );
@@ -165,7 +168,10 @@ function Today({ data, now, T }: { data: TodayData; now: Date; T: Day }) {
       {welcome && (
         <div className="today__body today__body--top">
           <div className="welcome-card" role="status">
-            <p>Welcome back. Nothing piled up while you were gone. Start with Opening when you&rsquo;re ready.</p>
+            <p>
+              Welcome back. Nothing piled up while you were gone.
+              {routines ? <> Start with Opening when you&rsquo;re ready.</> : null}
+            </p>
             <button type="button" className="welcome-card__close" onClick={() => dismissWelcomeBack(welcome.id)}>
               <Icon name="close" size={18} label="Dismiss" />
             </button>
@@ -177,7 +183,7 @@ function Today({ data, now, T }: { data: TodayData; now: Date; T: Day }) {
         <ClosedView data={data} view={view} T={T} now={now} openedDays={openedDays} deptName={deptName} />
       ) : (
         <div className="today__body">
-          {!opened && !showClosing && (
+          {routines && !opened && !showClosing && (
             <RoutineCard routine={data.routines.opening} type="opening" onComplete={onMarkOpening} />
           )}
           {opened && <OpenedBanner at={log?.openingAt} />}
@@ -194,7 +200,7 @@ function Today({ data, now, T }: { data: TodayData; now: Date; T: Day }) {
                 <h2 id="in-progress" className="today-section__title">
                   In Progress
                 </h2>
-                {opened && (
+                {ready && (
                   <button type="button" className="today-section__action" onClick={() => setBuilding(true)}>
                     {log?.dayBuilt ? 'Edit my day' : 'Plan my day'}
                   </button>
@@ -208,7 +214,7 @@ function Today({ data, now, T }: { data: TodayData; now: Date; T: Day }) {
                     <>
                       Nothing here yet. <Link to="/plan">Add tasks in Plan</Link>.
                     </>
-                  ) : !opened ? (
+                  ) : !ready ? (
                     'Nothing fixed for today. After Opening, you can pick what to do.'
                   ) : log?.dayBuilt ? (
                     'All clear for today.'
@@ -622,13 +628,15 @@ function ClosedView({
           </div>
         </div>
         <div className="today-card today-card--tight">
-          <div className="upcoming-row">
-            <div className="row-text">
-              <span className="row-text__name row-text__name--strong">Opening</span>
-              <span className="row-text__meta">Starts the day</span>
+          {routinesOn(tomorrow, data.household.businessHours) && (
+            <div className="upcoming-row">
+              <div className="row-text">
+                <span className="row-text__name row-text__name--strong">Opening</span>
+                <span className="row-text__meta">Starts the day</span>
+              </div>
+              <span className="pill">{hhmmLabel(tomorrowHours.open)}</span>
             </div>
-            <span className="pill">{hhmmLabel(tomorrowHours.open)}</span>
-          </div>
+          )}
           {priorityTomorrow > 0 && (
             <div className="upcoming-row">
               <div className="upcoming-row__priority">

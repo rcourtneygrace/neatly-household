@@ -3,14 +3,31 @@
  * next day's opening time, not midnight to midnight. At 12:30 a.m. you are still finishing the
  * evening before: its Closing is still there, and anything checked off counts for it.
  */
-import type { BusinessHours } from '../data/types';
+import type { BusinessHours, Weekday } from '../data/types';
 import { addDays, minutesOf, toDay, weekdayOf, type Day } from './dates';
 
 /** Closing shows this long before the close time. */
 export const CLOSING_LEAD_MINUTES = 60;
 
+export const DEFAULT_WORK_DAYS: Weekday[] = [1, 2, 3, 4, 5];
+
+/** The household's weekdays, such as Tuesday to Saturday. */
+export function workDaysOf(h: BusinessHours | undefined): Weekday[] {
+  return h?.workDays?.length ? h.workDays : DEFAULT_WORK_DAYS;
+}
+
+/** A weekday for this household (one of its work days), not a weekend day. */
+export function isWorkDay(day: Day, h: BusinessHours | undefined): boolean {
+  return workDaysOf(h).includes(weekdayOf(day) as Weekday);
+}
+
+/** Opening and Closing show on this day. */
+export function routinesOn(day: Day, h: BusinessHours): boolean {
+  return isWorkDay(day, h) || h.weekendRoutines !== false;
+}
+
 export function hoursOn(day: Day, h: BusinessHours): { open: string; close: string } {
-  const weekend = [0, 6].includes(weekdayOf(day));
+  const weekend = !isWorkDay(day, h);
   return weekend ? { open: h.weekendOpen, close: h.weekendClose } : { open: h.weekdayOpen, close: h.weekdayClose };
 }
 

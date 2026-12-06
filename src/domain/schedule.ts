@@ -1,4 +1,5 @@
-import type { Cadence, Occurrence, SeasonName, Task } from '../data/types';
+import type { BusinessHours, Cadence, Occurrence, SeasonName, Task } from '../data/types';
+import { isWorkDay } from './hours';
 import { LAST_DAY, MONTHS, SEASONS, SEASON_LABEL, WEEKDAYS } from './tasks';
 import {
   addDays,
@@ -31,6 +32,15 @@ export interface PlanCalendar {
   monthStart: number;
   yearStart: number;
   seasonStartDates: Record<SeasonName, string>;
+  /** Which days are the household's weekdays (for "Weekdays only" / "Weekends only" daily tasks) */
+  businessHours?: BusinessHours;
+}
+
+/** A daily task shows on this day: every day, or only on the household's weekdays or weekend. */
+export function dailyOn(task: Task, day: Day, cal: PlanCalendar): boolean {
+  if (task.timingValue === 'weekdays') return isWorkDay(day, cal.businessHours);
+  if (task.timingValue === 'weekends') return !isWorkDay(day, cal.businessHours);
+  return true;
 }
 
 export interface Instance {
@@ -285,6 +295,7 @@ export function buildToday(input: TodayInput): TodayView {
     const own = byTask.get(task.id) ?? [];
 
     if (task.cadence === 'daily') {
+      if (!dailyOn(task, T, input.cal)) continue;
       const inst: Instance = { key: T, start: T, end: T, due: null };
       const o = get(task, inst);
       if (o?.status === 'deferred') continue;
@@ -293,6 +304,7 @@ export function buildToday(input: TodayInput): TodayView {
       const priority =
         o?.status !== 'done' &&
         yesterday >= since &&
+        dailyOn(task, yesterday, input.cal) &&
         input.openedDays.has(yesterday) &&
         !inVacation(yesterday, vacations, T) &&
         y?.status !== 'done' &&

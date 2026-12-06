@@ -16,6 +16,14 @@
 .link-field .icon {
   color: var(--text-muted);
 }
+.weekday-picker__hint {
+  margin: 6px 0 0;
+  font-size: var(--fs-small);
+  color: var(--text-muted);
+}
+.plan-settings__toggle--weekend {
+  margin-bottom: 16px;
+}
 .plan-settings__toggle .toggle-row {
   min-height: 72px;
   background: var(--surface-card);

@@ -3,7 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { Icon } from '../../ui';
 import { goBack } from '../../ui/goBack';
 import { updateHousehold, useHousehold } from '../../data/hooks';
-import type { BusinessHours, Household } from '../../data/types';
+import type { BusinessHours, Household, Weekday } from '../../data/types';
+import { workDaysOf } from '../../domain/hours';
+import { daysText, weekendText } from '../../domain/tasks';
 import '../records/record-form.css';
 import '../plan/plan.css';
 import './settings.css';
@@ -18,6 +20,8 @@ export function BusinessHoursScreen() {
 function HoursForm({ household }: { household: Household }) {
   const navigate = useNavigate();
   const [hours, setHours] = useState<BusinessHours>(household.businessHours);
+  const workDays = workDaysOf(household.businessHours);
+  const weekend = ([0, 1, 2, 3, 4, 5, 6] as Weekday[]).filter((d) => !workDays.includes(d));
   const set = (key: keyof BusinessHours, value: string) => {
     const next = { ...hours, [key]: value };
     setHours(next);
@@ -39,22 +43,24 @@ function HoursForm({ household }: { household: Household }) {
       <div className="days-off">
         <section className="settings__group" aria-labelledby="weekday-hours">
           <h2 id="weekday-hours" className="settings__heading">
-            Monday to Friday
+            Weekdays · {daysText(workDays, household.weekStart)}
           </h2>
           <div className="settings__hours">
             <HourField label="Open" value={hours.weekdayOpen} onChange={(v) => set('weekdayOpen', v)} />
             <HourField label="Close" value={hours.weekdayClose} onChange={(v) => set('weekdayClose', v)} />
           </div>
         </section>
-        <section className="settings__group" aria-labelledby="weekend-hours">
-          <h2 id="weekend-hours" className="settings__heading">
-            Saturday and Sunday
-          </h2>
-          <div className="settings__hours">
-            <HourField label="Open" value={hours.weekendOpen} onChange={(v) => set('weekendOpen', v)} />
-            <HourField label="Close" value={hours.weekendClose} onChange={(v) => set('weekendClose', v)} />
-          </div>
-        </section>
+        {weekend.length > 0 && (
+          <section className="settings__group" aria-labelledby="weekend-hours">
+            <h2 id="weekend-hours" className="settings__heading">
+              Weekend · {weekendText(workDays)}
+            </h2>
+            <div className="settings__hours">
+              <HourField label="Open" value={hours.weekendOpen} onChange={(v) => set('weekendOpen', v)} />
+              <HourField label="Close" value={hours.weekendClose} onChange={(v) => set('weekendClose', v)} />
+            </div>
+          </section>
+        )}
         <p className="settings__hint">
           Each day starts at the open time with Opening. Closing appears an hour before close and stays until the next
           open time, so a late night still counts as that day.

@@ -23,6 +23,10 @@ export interface BusinessHours {
   weekdayClose: string; // "21:00"
   weekendOpen: string;
   weekendClose: string;
+  /** The household's weekdays (the days it opens). Missing: Monday to Friday. The rest are its weekend. */
+  workDays?: Weekday[];
+  /** Opening and Closing show on weekend days too. Missing: on. */
+  weekendRoutines?: boolean;
 }
 
 export interface Household extends SyncFields {
@@ -74,8 +78,11 @@ export type TimingMode = 'specific' | 'every';
  *  monthly  → day of month: 1..28, or -1 for the last day
  *  seasonal → season names, e.g. ["fall"]
  *  yearly   → month index 0..11
+ *  daily    → "weekdays" or "weekends" (the household's own, Business hours → workDays)
+ * A daily task that shows every day is timingMode "every" with timingValue null.
  */
-export type TimingValue = number[] | SeasonName[] | number | null;
+export type DailyDays = 'weekdays' | 'weekends';
+export type TimingValue = number[] | SeasonName[] | number | DailyDays | null;
 
 export interface Task extends SyncFields {
   name: string;
