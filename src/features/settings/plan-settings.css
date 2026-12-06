@@ -16,19 +16,107 @@
 .link-field .icon {
   color: var(--text-muted);
 }
-.weekday-picker__hint {
-  margin: 6px 0 0;
+/* Plan Settings: grouped cards, one setting per row, lines between */
+.plan-settings__groups {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding-top: 6px;
+}
+.ps-row {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  min-height: 52px;
+  padding: 12px 14px;
+  color: var(--text-ink);
+  text-decoration: none;
+}
+/* Line between settings in a card */
+.ps-row + .ps-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 14px;
+  right: 0;
+  border-top: 1px solid var(--border-default);
+}
+.ps-row--stack {
+  flex-direction: column;
+  gap: 8px;
+}
+.ps-row--stack .choice-field {
+  padding-bottom: 0;
+}
+.ps-row--inline {
+  align-items: center;
+  justify-content: space-between;
+}
+.ps-row--link:active,
+.ps-row--inline:active {
+  background: var(--surface-tint-light);
+}
+.ps-row--toggle {
+  padding: 4px 0;
+}
+.ps-row--toggle .toggle-row {
+  flex: 1;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.ps-row__label {
+  font-size: var(--fs-body-14);
+  font-weight: 600;
+  color: var(--text-ink);
+}
+.ps-row--stack .field__label {
+  font-size: var(--fs-body-14);
+  font-weight: 600;
+  color: var(--text-ink);
+}
+.ps-row__value {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-caption);
+  color: var(--text-muted);
+  text-align: right;
+}
+.ps-row--link .icon {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+.ps-row__hint {
   font-size: var(--fs-small);
   color: var(--text-muted);
 }
-.plan-settings__toggle--weekend {
-  margin-bottom: 16px;
+.ps-row__hint--tight {
+  margin-top: -2px;
 }
-.plan-settings__weekend-tasks {
-  margin-bottom: 8px;
+/* The value shows on the right; the native picker opens on tap */
+.ps-row__select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--teal-700);
 }
-.plan-settings__weekend-tasks .weekday-picker__hint {
-  margin-top: -4px;
+.ps-row__select select {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  background: none;
+  padding: 6px 0;
+  font: inherit;
+  font-size: var(--fs-body-15);
+  color: inherit;
+  text-align: right;
+  text-align-last: right;
+}
+.ps-row__select select:focus-visible {
+  outline: 2px solid var(--brand-teal);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 .plan-settings__toggle .toggle-row {
   min-height: 72px;
