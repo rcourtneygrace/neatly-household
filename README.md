@@ -75,6 +75,15 @@ All data stays on the phone (IndexedDB). Every row has `id/createdAt/updatedAt/d
   to 2 tasks when one week has 3+ more than the lightest.
 - App icon is a placeholder (`public/icon-*.png`) until a real one exists.
 
+- Tidy Folk rebrand (owner request, 2026-12-08), visual only; the code is the source of truth for layout, not Figma. Web equivalents of the iOS brief:
+  - Name: Home Screen label "Household", install name "Household by Tidy Folk". User-facing "Neatly" became "Household by Tidy Folk" (naming the product) or "Household" (subject of a sentence). Database, backup format ID, storage keys and repo names unchanged.
+  - Colors: tokens.css updated in place; --brand-teal renamed --brand-primary and --teal-* renamed --brand-mid/-sky/-sky-light/-navy. Shadows and scrims use the new ink (#1C1E1B) at their old opacity.
+  - Summer and fall season dots were two clay shades; the brand table maps both to #A84F2E, so they now match (the season names are next to them).
+  - Fonts: Fraunces from `@fontsource-variable/fraunces` (opsz axis; OFL in the package). Titles and headings keep their current sizes, including "Opening"/"Closing" (24) and the household name on Today (21); kickers grow from 12 to 14.
+  - Logo: inline SVG monogram (`src/ui/Monogram.tsx`), layers in `branding/`. The wordmark row is 28 tall instead of ~15, so content under it sits ~13 pt lower.
+  - The unused `accent: 'teal'` field on seeded departments is data and was left alone.
+  - Before/after screenshots: `branding/screenshots/before/` and `branding/screenshots/`.
+
 ## Open notes (owner will decide while testing)
 
 - Build Your Day doc mentions an "overload check … as already specified": not built, nothing specified yet.
