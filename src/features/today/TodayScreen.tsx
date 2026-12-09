@@ -198,7 +198,7 @@ function Today({ data, now, T }: { data: TodayData; now: Date; T: Day }) {
 
           <section className="today-section" aria-labelledby="in-progress">
             <div className="today-section__head today-section__head--stack">
-              <p className="kicker">Weekly · Monthly · Seasonally · Yearly</p>
+              <p className="kicker">Weekly · monthly · seasonally · yearly</p>
               <div className="today-section__row">
                 <h2 id="in-progress" className="today-section__title">
                   In Progress

@@ -31,9 +31,11 @@
   flex: 1;
   min-width: 0;
   font-size: 1.3125rem;
-  font-weight: 700;
-  line-height: 1.15;
   color: var(--text-ink);
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.2381;
+  letter-spacing: -0.005em;
 }
 .today-header__date {
   padding: 2px var(--gutter) 14px;
@@ -42,11 +44,12 @@
 }
 
 .kicker {
-  font-size: var(--fs-kicker);
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--text-kicker);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: var(--fs-kicker);
+  line-height: 1.2857;
 }
 
 /* Opening / Closing card */
@@ -76,7 +79,8 @@
 }
 .routine__title {
   font-size: 1.5rem;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-weight: 600;
 }
 .routine__steps {
   margin: 0;
@@ -191,7 +195,10 @@
 }
 .today-section__title {
   font-size: var(--fs-title);
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.2727;
+  letter-spacing: -0.01em;
 }
 .today-section__action {
   min-height: var(--tap);
@@ -362,11 +369,12 @@
 /* Coming Soon */
 .soon-group__label {
   padding: 8px 0 2px;
-  font-size: var(--fs-micro);
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--text-muted);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: var(--fs-kicker);
+  line-height: 1.2857;
 }
 .soon-row,
 .upcoming-row {
@@ -436,7 +444,10 @@
 }
 .closed-hero__title {
   font-size: var(--fs-title);
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.2727;
+  letter-spacing: -0.01em;
 }
 .closed-hero__sub {
   font-size: var(--fs-caption);
@@ -563,9 +574,10 @@
 .byd__title {
   padding: 2px 0 6px;
   font-size: 1.75rem;
-  font-weight: 700;
   line-height: 1.15;
   color: var(--text-ink);
+  font-family: var(--font-display);
+  font-weight: 600;
 }
 .byd__intro {
   font-size: var(--fs-body-16);
@@ -688,11 +700,12 @@
 }
 .byd__group {
   padding: 14px 0 4px;
-  font-size: var(--fs-kicker);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--text-kicker);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: var(--fs-kicker);
+  line-height: 1.2857;
 }
 .byd__group:first-child {
   padding-top: 0;

@@ -16,17 +16,19 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: var(--fs-micro);
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--brand-primary);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: var(--fs-kicker);
+  line-height: 1.2857;
 }
 .health-card__title {
   padding: 10px 0 6px;
   font-size: 1.625rem;
-  font-weight: 700;
   line-height: 1.2;
+  font-family: var(--font-display);
+  font-weight: 600;
 }
 .health-card__body {
   font-size: var(--fs-body-14);
@@ -39,7 +41,10 @@
 }
 .an-section-title h2 {
   font-size: var(--fs-title);
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.2727;
+  letter-spacing: -0.01em;
 }
 .an-section-title p {
   padding-top: 2px;
@@ -141,11 +146,12 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: var(--fs-micro);
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--clay-text);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: var(--fs-kicker);
+  line-height: 1.2857;
 }
 .suggest-card__kicker--plain {
   gap: 6px;
@@ -442,8 +448,9 @@
 }
 .status-card__title {
   font-size: 1.25rem;
-  font-weight: 700;
   line-height: 1.25;
+  font-family: var(--font-display);
+  font-weight: 600;
 }
 .status-card__body {
   font-size: var(--fs-body-14);
@@ -690,7 +697,8 @@
 .give__title {
   padding: 2px 0 4px;
   font-size: 1.5rem;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-weight: 600;
 }
 .give__intro {
   font-size: var(--fs-caption);

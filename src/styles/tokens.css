@@ -55,6 +55,8 @@
 
   /* Type: Figma text styles. The spec sets a 12px minimum, so Micro/11 and Kicker/10 render at 12px. */
   --font: 'Figtree Variable', 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* Fraunces: titles, headings, kickers and the wordmark (Tidy Folk). Figtree for everything else. */
+  --font-display: 'Fraunces Variable', 'Fraunces', Georgia, 'Times New Roman', serif;
   --fs-display: 2.5rem;   /* Display/40 */
   --fs-title: 1.375rem;   /* Title/22 */
   --fs-button: 1.25rem;   /* Button/20 */
@@ -65,7 +67,7 @@
   --fs-caption: 0.8125rem;/* Caption/13 */
   --fs-small: 0.75rem;    /* Small/12 */
   --fs-micro: 0.75rem;    /* Micro/11 → 12 */
-  --fs-kicker: 0.75rem;   /* Kicker/10 → 12 */
+  --fs-kicker: 0.875rem;  /* Kicker: Fraunces Italic 14/18, sentence case */
 
   /* Radii */
   --r-field: 12px;

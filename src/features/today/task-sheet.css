@@ -20,9 +20,11 @@
 .task-sheet__title {
   padding-top: 4px;
   font-size: var(--fs-title);
-  font-weight: 700;
-  line-height: 1.2;
   overflow-wrap: anywhere;
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.2727;
+  letter-spacing: -0.01em;
 }
 .task-sheet__meta {
   padding-top: 2px;

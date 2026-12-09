@@ -41,7 +41,8 @@
 }
 .routine-card__title {
   font-size: 1.5rem;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-weight: 600;
 }
 .routine-card__meta {
   font-size: var(--fs-body-14);
@@ -182,8 +183,9 @@
 }
 .pushed__title {
   font-size: 1.625rem;
-  font-weight: 700;
   line-height: 1.15;
+  font-family: var(--font-display);
+  font-weight: 600;
 }
 .pushed__subtitle {
   padding-top: 2px;

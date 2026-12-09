@@ -132,17 +132,21 @@
   min-width: 0;
 }
 .detail-header__kicker {
-  font-size: var(--fs-kicker);
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
   color: var(--text-kicker);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: var(--fs-kicker);
+  line-height: 1.2857;
 }
 .detail-header__title {
   font-size: var(--fs-title);
-  font-weight: 700;
   color: var(--text-ink);
   overflow-wrap: anywhere;
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.2727;
+  letter-spacing: -0.01em;
 }
 .outline-button {
   display: inline-flex;

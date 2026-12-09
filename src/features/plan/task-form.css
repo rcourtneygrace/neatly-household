@@ -85,11 +85,12 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: var(--fs-kicker);
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--clay-text);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: var(--fs-kicker);
+  line-height: 1.2857;
 }
 .suggested-change__pills {
   display: flex;

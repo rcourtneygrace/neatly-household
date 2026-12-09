@@ -59,7 +59,7 @@ function Department({ data, id }: { data: AnalysisData; id: string }) {
         <button type="button" className="back-button" onClick={() => goBack(navigate, '/analysis')}>
           <Icon name="chevron-left" size={22} label="Back to Analysis" />
         </button>
-        <p className="kicker">Analysis · Department</p>
+        <p className="kicker">Analysis · department</p>
         <h1 className="page-header__title">{dept.department.name}</h1>
         <p className="dept-header__sub">
           {taskCountLabel(dept.tasks.length)}
