@@ -24,7 +24,7 @@
   position: relative;
   z-index: 1;
   border-radius: 10px;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+  box-shadow: 0 4px 12px rgb(var(--shadow-rgb) / 0.15);
 }
 .step-row__handle {
   display: flex;
@@ -51,7 +51,7 @@
   min-width: 0;
   min-height: 40px;
   padding: 0 10px;
-  border: 1.5px solid var(--brand-teal);
+  border: 1.5px solid var(--brand-primary);
   border-radius: 8px;
   background: var(--surface-white);
   font-size: var(--fs-body-15);

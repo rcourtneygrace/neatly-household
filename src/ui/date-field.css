@@ -9,7 +9,7 @@
   background: var(--surface-white);
 }
 .date-box:focus-within {
-  border: 1.5px solid var(--brand-teal);
+  border: 1.5px solid var(--brand-primary);
 }
 .date-box.is-disabled {
   background: var(--surface-row);
@@ -29,7 +29,7 @@
 }
 .date-box__icon {
   flex-shrink: 0;
-  color: var(--brand-teal);
+  color: var(--brand-primary);
 }
 .date-box.is-disabled .date-box__icon {
   color: var(--text-muted);

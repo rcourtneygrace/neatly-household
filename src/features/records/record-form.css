@@ -85,7 +85,7 @@
 .detail-input-row input:focus,
 .select-wrap select:focus {
   outline: none;
-  border: 1.5px solid var(--brand-teal);
+  border: 1.5px solid var(--brand-primary);
 }
 .text-input::placeholder,
 .detail-input-row input::placeholder {
@@ -140,7 +140,7 @@
 .detail-input-row__label.is-new {
   width: 112px;
   background: var(--surface-white);
-  border: 1.5px solid var(--brand-teal);
+  border: 1.5px solid var(--brand-primary);
 }
 .phone-hint {
   padding: 6px 0 0 2px;
@@ -181,7 +181,7 @@
   padding: 0 4px;
   font-size: var(--fs-body-14);
   font-weight: 600;
-  color: var(--brand-teal);
+  color: var(--brand-primary);
 }
 
 .link-rows {
@@ -305,7 +305,7 @@
   flex: 1;
   min-height: 52px;
   border-radius: 12px;
-  background: var(--brand-teal);
+  background: var(--brand-primary);
   color: var(--surface-white);
   font-size: var(--fs-body-15);
   font-weight: 500;

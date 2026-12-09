@@ -49,7 +49,7 @@ export interface Choice<T> {
 }
 
 /**
- * A row (or grid) of choice buttons with a teal selected state: Cadence, Timing,
+ * A row (or grid) of choice buttons with a blue selected state: Cadence, Timing,
  * days of the week, seasons and months. Behaves as a radio group.
  */
 export function ChoiceGroup<T extends string | number>({

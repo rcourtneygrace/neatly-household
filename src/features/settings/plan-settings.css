@@ -99,7 +99,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: var(--teal-700);
+  color: var(--brand-navy);
 }
 .ps-row__select select {
   appearance: none;
@@ -114,7 +114,7 @@
   text-align-last: right;
 }
 .ps-row__select select:focus-visible {
-  outline: 2px solid var(--brand-teal);
+  outline: 2px solid var(--brand-primary);
   outline-offset: 2px;
   border-radius: 6px;
 }
@@ -142,7 +142,7 @@
 }
 .segmented__item.is-selected {
   background: var(--surface-white);
-  box-shadow: 0 1px 1px rgba(31, 41, 38, 0.15);
+  box-shadow: 0 1px 1px rgb(var(--shadow-rgb) / 0.15);
   font-weight: 600;
   color: var(--text-ink);
 }
@@ -175,7 +175,7 @@
   background: var(--border-input);
 }
 .season-bar__seg.is-open {
-  outline: 2px solid var(--brand-teal);
+  outline: 2px solid var(--brand-primary);
   outline-offset: -2px;
 }
 .season-bar__label {
@@ -207,7 +207,7 @@
   overflow: hidden;
 }
 .season-card.is-open {
-  border-color: var(--brand-teal);
+  border-color: var(--brand-primary);
   background: var(--surface-card);
 }
 .season-card__head {
@@ -227,7 +227,7 @@
   border-radius: 6px;
 }
 .season-dot--spring {
-  background: var(--teal-500);
+  background: var(--brand-sky);
 }
 .season-dot--summer {
   background: var(--clay-solid);
@@ -267,7 +267,7 @@
   padding-bottom: 0;
 }
 .season-card__selects .select-wrap select {
-  border-color: var(--brand-teal);
+  border-color: var(--brand-primary);
 }
 .season-card__note {
   padding-top: 8px;

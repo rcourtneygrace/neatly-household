@@ -49,17 +49,17 @@
   height: 22px;
   border-radius: 11px;
   background: var(--surface-white);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.2);
+  box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / 0.2);
   transition: transform 0.15s;
 }
 .switch[aria-checked='true'] {
-  background: var(--brand-teal);
+  background: var(--brand-primary);
 }
 .switch[aria-checked='true'] .switch__knob {
   transform: translateX(20px);
 }
 .switch:focus-visible {
-  outline: 2px solid var(--brand-teal);
+  outline: 2px solid var(--brand-primary);
   outline-offset: 2px;
 }
 
@@ -91,13 +91,13 @@
   overflow-wrap: anywhere;
 }
 .choice.is-selected {
-  border-color: var(--brand-teal);
+  border-color: var(--brand-primary);
   background: var(--surface-tint);
-  color: var(--teal-700);
+  color: var(--brand-navy);
   font-weight: 500;
 }
 .choice:focus-visible {
-  outline: 2px solid var(--brand-teal);
+  outline: 2px solid var(--brand-primary);
   outline-offset: 1px;
 }
 

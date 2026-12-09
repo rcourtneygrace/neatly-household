@@ -4,7 +4,7 @@
   z-index: 100;
   display: flex;
   align-items: flex-end;
-  background: rgba(15, 23, 42, 0.4);
+  background: rgb(var(--shadow-rgb) / 0.4);
 }
 .action-sheet__panel {
   width: 100%;

@@ -26,7 +26,7 @@
   color: var(--text-muted);
 }
 .show-dropdown__button.is-open {
-  border-color: var(--brand-teal);
+  border-color: var(--brand-primary);
 }
 .show-dropdown__list {
   position: absolute;
@@ -42,7 +42,7 @@
   background: var(--surface-white);
   border: 1px solid var(--border-default);
   border-radius: var(--r-field);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+  box-shadow: 0 8px 24px rgb(var(--shadow-rgb) / 0.12);
 }
 .show-dropdown__list li + li {
   border-top: 1px solid var(--border-default);

@@ -109,7 +109,7 @@
   color: var(--text-ink);
 }
 .suggested-change__to {
-  background: var(--brand-teal);
+  background: var(--brand-primary);
   color: var(--surface-white);
   font-weight: 600;
 }

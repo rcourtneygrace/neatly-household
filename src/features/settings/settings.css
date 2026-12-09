@@ -52,7 +52,7 @@
   min-height: var(--tap);
   font-size: var(--fs-body-14);
   font-weight: 600;
-  color: var(--brand-teal);
+  color: var(--brand-primary);
 }
 .settings__text-button:disabled {
   opacity: 0.5;
@@ -139,5 +139,5 @@
   color: var(--surface-white);
   font-size: var(--fs-body-14);
   line-height: 1.35;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+  box-shadow: 0 8px 24px rgb(var(--shadow-rgb) / 0.18);
 }

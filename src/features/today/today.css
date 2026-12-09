@@ -25,7 +25,7 @@
   background: var(--surface-tint);
   font-size: var(--fs-body-16);
   font-weight: 700;
-  color: var(--brand-teal);
+  color: var(--brand-primary);
 }
 .today-header__name {
   flex: 1;
@@ -72,7 +72,7 @@
   height: 40px;
   border-radius: 12px;
   background: var(--surface-tint);
-  color: var(--brand-teal);
+  color: var(--brand-primary);
 }
 .routine__title {
   font-size: 1.5rem;
@@ -96,7 +96,7 @@
   height: 6px;
   flex-shrink: 0;
   border-radius: 3px;
-  background: var(--brand-teal);
+  background: var(--brand-primary);
 }
 .routine__empty {
   padding: 4px 0;
@@ -105,7 +105,7 @@
 }
 .routine__empty a,
 .today-card__empty a {
-  color: var(--brand-teal);
+  color: var(--brand-primary);
   font-weight: 600;
 }
 .routine__complete {
@@ -125,7 +125,7 @@
 .routine__box {
   width: 24px;
   height: 24px;
-  border: 2px solid var(--brand-teal);
+  border: 2px solid var(--brand-primary);
   border-radius: 6px;
 }
 
@@ -135,7 +135,7 @@
   gap: 12px;
   padding: 14px 16px;
   border-radius: 14px;
-  background: var(--brand-teal);
+  background: var(--brand-primary);
   color: var(--surface-white);
 }
 .opened-banner__icon {
@@ -147,7 +147,7 @@
   flex-shrink: 0;
   border-radius: 10px;
   background: var(--surface-white);
-  color: var(--brand-teal);
+  color: var(--brand-primary);
 }
 .opened-banner__text {
   flex: 1;
@@ -164,10 +164,10 @@
 
 .opened-banner--weekend {
   background: var(--surface-tint);
-  color: var(--teal-700);
+  color: var(--brand-navy);
 }
 .opened-banner--weekend .opened-banner__icon {
-  color: var(--brand-teal);
+  color: var(--brand-primary);
 }
 
 /* Sections */
@@ -198,7 +198,7 @@
   padding: 0 4px;
   font-size: var(--fs-body-14);
   font-weight: 600;
-  color: var(--brand-teal);
+  color: var(--brand-primary);
 }
 .today-card {
   display: flex;
@@ -221,7 +221,7 @@
   min-height: var(--tap);
   font-size: var(--fs-body-14);
   font-weight: 600;
-  color: var(--brand-teal);
+  color: var(--brand-primary);
 }
 
 /* Task row with a round check (Figma 16:2066) */
@@ -265,8 +265,8 @@
   inset: -11px;
 }
 .check.is-done {
-  border-color: var(--brand-teal);
-  background: var(--brand-teal);
+  border-color: var(--brand-primary);
+  background: var(--brand-primary);
 }
 .row-text {
   display: flex;
@@ -330,7 +330,7 @@
   height: 32px;
   flex-shrink: 0;
   border-radius: 16px;
-  background: var(--brand-teal);
+  background: var(--brand-primary);
   color: var(--surface-white);
 }
 .success-row__text {
@@ -432,7 +432,7 @@
   margin-bottom: 8px;
   border-radius: 24px;
   background: var(--surface-tint);
-  color: var(--brand-teal);
+  color: var(--brand-primary);
 }
 .closed-hero__title {
   font-size: var(--fs-title);
@@ -460,7 +460,7 @@
   border: 1px solid var(--success-border);
   border-radius: 14px;
   background: var(--success-bg);
-  color: var(--brand-teal);
+  color: var(--brand-primary);
 }
 .done-day__bar[aria-expanded='true'] {
   border-radius: 14px 14px 0 0;
@@ -511,7 +511,7 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  background: rgba(15, 23, 42, 0.45);
+  background: rgb(var(--shadow-rgb) / 0.45);
 }
 .byd__sheet {
   display: flex;
@@ -553,7 +553,7 @@
   background: var(--surface-tint);
 }
 .byd__bar.is-reached {
-  background: var(--brand-teal);
+  background: var(--brand-primary);
 }
 .byd__step {
   font-size: var(--fs-body-14);
@@ -597,7 +597,7 @@
   transition: background 0.12s, border-color 0.12s;
 }
 .byd__row.is-on {
-  border-color: var(--brand-teal);
+  border-color: var(--brand-primary);
   background: var(--surface-tint-light);
 }
 .byd__row .row-text__name {
@@ -620,8 +620,8 @@
   color: var(--surface-white);
 }
 .byd__row.is-on .byd__box {
-  border-color: var(--brand-teal);
-  background: var(--brand-teal);
+  border-color: var(--brand-primary);
+  background: var(--brand-primary);
 }
 .byd__showall {
   align-self: center;
@@ -629,7 +629,7 @@
   padding: 0 12px;
   font-size: var(--fs-body-15);
   font-weight: 600;
-  color: var(--brand-teal);
+  color: var(--brand-primary);
 }
 .byd__spacer {
   flex: 1;
@@ -729,7 +729,7 @@
   margin: 0 4px;
   flex-shrink: 0;
   border-radius: 4px;
-  background: var(--brand-teal);
+  background: var(--brand-primary);
 }
 .byd__dot.is-priority {
   background: var(--clay-solid);

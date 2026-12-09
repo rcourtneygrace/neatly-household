@@ -20,7 +20,7 @@
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--brand-teal);
+  color: var(--brand-primary);
 }
 .health-card__title {
   padding: 10px 0 6px;
@@ -101,10 +101,10 @@
   stroke: var(--surface-tint);
 }
 .ring__progress {
-  stroke: var(--brand-teal);
+  stroke: var(--brand-primary);
 }
 .ring--steady .ring__progress {
-  stroke: var(--teal-600);
+  stroke: var(--brand-mid);
 }
 .ring--reset .ring__progress {
   stroke: var(--clay-solid);
@@ -115,7 +115,7 @@
   font-weight: 600;
 }
 .feeling--flowing {
-  color: var(--brand-teal);
+  color: var(--brand-primary);
 }
 .feeling--steady {
   color: var(--text-subhead);
@@ -265,7 +265,7 @@
 .hour-markers {
   position: relative;
   height: 30px;
-  color: var(--brand-teal);
+  color: var(--brand-primary);
 }
 .hour-markers span {
   position: absolute;
@@ -278,7 +278,7 @@
   gap: 3px;
   height: 66px;
   padding-bottom: 2px;
-  border-bottom: 2px solid var(--brand-teal);
+  border-bottom: 2px solid var(--brand-primary);
 }
 .hour-bar {
   flex: 1;
@@ -286,10 +286,10 @@
   background: var(--surface-tint);
 }
 .hour-bar.lvl-2 {
-  background: var(--teal-200);
+  background: var(--brand-sky-light);
 }
 .hour-bar.lvl-3 {
-  background: var(--teal-500);
+  background: var(--brand-sky);
 }
 .hour-labels {
   position: relative;
@@ -319,10 +319,10 @@
 }
 .week-bar {
   border-radius: 6px 6px 2px 2px;
-  background: var(--teal-200);
+  background: var(--brand-sky-light);
 }
 .week-bar.is-top {
-  background: var(--brand-teal);
+  background: var(--brand-primary);
 }
 .week-bars__day {
   padding-top: 6px;
@@ -377,12 +377,12 @@
   color: var(--text-subhead);
 }
 .heat-cell.lvl-2 {
-  background: var(--teal-200);
+  background: var(--brand-sky-light);
   color: var(--text-ink);
   font-weight: 600;
 }
 .heat-cell.lvl-3 {
-  background: var(--teal-500);
+  background: var(--brand-sky);
   color: var(--text-ink);
   font-weight: 600;
 }
@@ -485,10 +485,10 @@
   background: var(--surface-tint);
 }
 .dash--onTime {
-  background: var(--brand-teal);
+  background: var(--brand-primary);
 }
 .dash--late {
-  background: var(--teal-500);
+  background: var(--brand-sky);
 }
 .cadence-row__label {
   white-space: nowrap;
@@ -614,7 +614,7 @@
   display: block;
   height: 100%;
   border-radius: 6px;
-  background: var(--teal-500);
+  background: var(--brand-sky);
 }
 .balance-row__fill.is-full {
   background: var(--clay-solid);
@@ -643,14 +643,14 @@
   gap: 12px;
   min-height: 56px;
   padding: 6px 13px;
-  border: 1px solid var(--brand-teal);
+  border: 1px solid var(--brand-primary);
   border-radius: 12px;
   background: var(--surface-white);
   text-align: left;
 }
 .byd__box.is-on {
-  border-color: var(--brand-teal);
-  background: var(--brand-teal);
+  border-color: var(--brand-primary);
+  background: var(--brand-primary);
 }
 .move-row__days {
   flex-shrink: 0;
@@ -719,7 +719,7 @@
   text-align: left;
 }
 .give-option.is-on {
-  border-color: var(--brand-teal);
+  border-color: var(--brand-primary);
   background: var(--surface-tint);
 }
 .give-option__radio {
@@ -731,7 +731,7 @@
   background: var(--surface-white);
 }
 .give-option.is-on .give-option__radio {
-  border: 6px solid var(--brand-teal);
+  border: 6px solid var(--brand-primary);
 }
 .give-option__day {
   font-size: var(--fs-body-15);
@@ -757,7 +757,7 @@
   height: 40px;
   border-radius: 20px;
   background: var(--surface-tint-light);
-  color: var(--brand-teal);
+  color: var(--brand-primary);
 }
 .give-cal__nav:disabled {
   opacity: 0.4;
@@ -786,12 +786,12 @@
   color: var(--text-faint);
 }
 .give-cal__day.is-today {
-  border: 1.5px solid var(--brand-teal);
+  border: 1.5px solid var(--brand-primary);
   font-weight: 600;
 }
 .give-cal__day.is-on {
-  border-color: var(--brand-teal);
-  background: var(--brand-teal);
+  border-color: var(--brand-primary);
+  background: var(--brand-primary);
   color: var(--surface-white);
   font-weight: 700;
 }
@@ -837,6 +837,6 @@
   background: var(--surface-white);
   font-size: var(--fs-body-15);
   font-weight: 600;
-  color: var(--teal-700);
+  color: var(--brand-navy);
   text-decoration: none;
 }

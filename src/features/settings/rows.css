@@ -64,7 +64,7 @@ a.set-row:active {
   height: 32px;
   border-radius: 9px;
   background: var(--surface-icon);
-  color: var(--brand-teal);
+  color: var(--brand-primary);
 }
 .set-row__icon--clay {
   background: var(--clay-bg-light);

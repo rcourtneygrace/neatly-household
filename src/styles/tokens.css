@@ -1,55 +1,57 @@
 /*
- * Design tokens from Figma "Neatly Household" → Design page, collection "Neatly Colors", mode "New palette".
- * CSS names mirror the Figma variable names (brand/teal → --brand-teal).
+ * Design tokens for Household by Tidy Folk (Tidy Folk brand guide; owner rebrand 2026-12-08).
+ * CSS names mirror the Figma variable names (brand/primary → --brand-primary).
  * Sizes are in rem (1rem = 16px at default text size) so the app follows the system text size.
  */
 
 :root {
-  /* Brand */
-  --brand-teal: #0d7569;
-  --brand-wordmark-dark: #0f172a;
-  --brand-wordmark-light: #64748b;
+  /* Brand (Tidy Folk) */
+  --brand-primary: #186aa6;     /* Bright Blue: buttons, checks, active tab, health rings, chart fills */
+  --brand-leaf: #7fa7c9;        /* logo leaf only */
 
   /* Surfaces */
   --surface-white: #ffffff;
-  --surface-card: #f2f6f6;
-  --surface-row: #f4f6f7;
-  --surface-tint: #dce7e8;
-  --surface-tint-light: #eef4f5;
-  --surface-tint-strong: #d3e2e4;
+  --surface-card: #f4f6f8;
+  --surface-row: #f4f6f8;
+  --surface-tint: #dde6ed;
+  --surface-tint-light: #ecf1f6;
+  --surface-tint-strong: #cfdce6; /* Blue Door */
 
   /* Text */
-  --text-ink: #0f172a;
-  --text-muted: #5b697d;
-  --text-subhead: #334155;
-  --text-kicker: #0d7569;
-  --text-faint: #8a9199;
+  --text-ink: #1c1e1b;
+  --text-muted: #5a5f58;
+  --text-subhead: #3c403a;
+  --text-kicker: #0c5388;
+  --text-faint: #8a8f87;
 
   /* Borders */
-  --border-default: #e1e8ea;
-  --border-input: #c3d0d3;
-  --border-field: #d4dee0;
+  --border-default: #e4e7e1;
+  --border-input: #8a8f87;
+  --border-field: #d9ddd6;
 
   /* Clay (alerts: Ready for a reset, Priority, Delete). Never red. */
-  --clay-text: #9c3d1f;
-  --clay-bg: #fdebe3;
-  --clay-bg-light: #fef3ee;
-  --clay-border: #f3c9b8;
-  --clay-border-soft: #ead3c6;
-  --clay-solid: #c4623f;
-  --clay-solid-dark: #b4502f;
+  --clay-text: #914328;
+  --clay-bg: #faece4;
+  --clay-bg-light: #faece4;
+  --clay-border: #eecebf;
+  --clay-border-soft: #eecebf;
+  --clay-solid: #a84f2e;        /* "Heads up" text and border */
+  --clay-solid-dark: #a84f2e;
   --clay-deep: #5a2312;
-  --status-priority: #9c3d1f;
+  --status-priority: #914328;
 
-  /* Teal data shades (rings, heat map, bars) */
-  --teal-600: #4f9b92;
-  --teal-500: #5fa59c;
-  --teal-200: #b7dad5;
-  --teal-700: #0a5c53;     /* selected choice text (Figma extra/#244a44) */
-  --surface-icon: #e8f0f1; /* Opening/Closing icon tile (Figma extra/#e8efec) */
-  --clay-border-light: #f3d5c7;
-  --success-bg: #eaf5ee;     /* Figma status/success-bg */
-  --success-border: #bfe0cb; /* Figma status/success-border */
+  /* Brand data shades (rings, heat map, bars) */
+  --brand-mid: #186aa6;         /* was teal-600 */
+  --brand-sky: #7fa7c9;         /* was teal-500: light accents, chart bars */
+  --brand-sky-light: #a9cbe6;   /* was teal-200: pale chart fills */
+  --brand-navy: #0c3051;        /* was teal-700: dark accents, selected choice text */
+  --surface-icon: #ecf1f6;      /* Opening/Closing icon tile (Blue Tint) */
+  --clay-border-light: #eecebf;
+  --success-bg: #eaf5ee;        /* unchanged: greens for "done" */
+  --success-border: #bfe0cb;
+
+  /* Neutral shadows and scrims use ink: rgb(var(--shadow-rgb) / 0.2) */
+  --shadow-rgb: 28 30 27;
 
   /* Type: Figma text styles. The spec sets a 12px minimum, so Micro/11 and Kicker/10 render at 12px. */
   --font: 'Figtree Variable', 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
