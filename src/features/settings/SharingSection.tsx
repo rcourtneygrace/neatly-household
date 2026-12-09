@@ -30,7 +30,7 @@ function ago(iso: string | null): string {
 const ERRORS: Record<string, string> = {
   offline: "You're offline. Changes will sync when you're back online.",
   'not allowed': 'This invite no longer works. Ask for a new one.',
-  failed: "Couldn't sync just now. Neatly will try again shortly.",
+  failed: "Couldn't sync just now. Household will try again shortly.",
   empty: "That invite didn't lead to a household. Check the link and try again.",
 };
 
@@ -49,8 +49,8 @@ export function SharingSection({ onStatus }: { onStatus: (s: string | undefined)
 
   const sendInvite = async (key: string) => {
     const r = await shareLink(
-      'Join our household on Neatly',
-      'Join our household on Neatly. Open this link on your phone:',
+      'Join our household on Household by Tidy Folk',
+      'Join our household on Household by Tidy Folk. Open this link on your phone:',
       inviteLink(key),
     );
     if (r === 'copied') onStatus('Invite link copied. Paste it into a message.');
@@ -182,18 +182,18 @@ export function SharingSection({ onStatus }: { onStatus: (s: string | undefined)
   );
 }
 
-/** Settings: a link to a fresh, empty Neatly, for someone starting their own household. */
+/** Settings: a link to a fresh, empty Household app, for someone starting their own household. */
 export function TellSomeoneSection({ onStatus }: { onStatus: (s: string | undefined) => void }) {
   return (
-    <Group title="Share Neatly" footer="They get their own blank copy. Their household is separate from yours.">
+    <Group title="Share Household by Tidy Folk" footer="They get their own blank copy. Their household is separate from yours.">
       <RowButton
         icon="share"
-        title="Send Neatly to someone"
+        title="Send Household by Tidy Folk to someone"
         detail="A friend or family member"
         onClick={async () => {
           const r = await shareLink(
-            'Neatly Household',
-            'Try Neatly, a calm way to keep up with the house. Open this link, then Share → Add to Home Screen:',
+            'Household by Tidy Folk',
+            'Try Household by Tidy Folk, a calm way to keep up with the house. Open this link, then Share → Add to Home Screen:',
             APP_URL,
           );
           if (r === 'copied') onStatus('Link copied. Paste it into a message.');

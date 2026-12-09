@@ -25,7 +25,7 @@ import './plan-settings.css';
 
 /**
  * Settings, opened from the gear on each tab. Grouped like iOS Settings: Household, Time away,
- * People, Share Neatly, Backup, Getting started. Each group is a card of rows with a short note.
+ * People, Share Household, Backup, Getting started. Each group is a card of rows with a short note.
  */
 export function SettingsScreen() {
   const navigate = useNavigate();
@@ -180,7 +180,7 @@ export function SettingsScreen() {
         />
       </Group>
 
-      <Group title="Getting started" footer="Nothing already in Neatly is changed.">
+      <Group title="Getting started" footer="Nothing already in Household is changed.">
         <RowButton
           icon="sparkle"
           title="Add suggested tasks"

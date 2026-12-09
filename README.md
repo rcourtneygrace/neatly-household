@@ -1,4 +1,4 @@
-# Neatly Household
+# Household by Tidy Folk (was Neatly Household)
 
 A calm, iPhone-first home-management app, built as an installable web app (PWA).
 

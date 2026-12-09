@@ -55,7 +55,7 @@ function VacationForm({ today, existing, onClose }: { today: Day; existing?: Vac
         {started ? 'You\u2019re on vacation' : existing ? 'Your vacation' : 'Plan a vacation'}
       </h2>
       <p className="task-sheet__meta">
-        Nothing counts while you&rsquo;re away. Neatly picks back up on the day you&rsquo;re back.
+        Nothing counts while you&rsquo;re away. Household picks back up on the day you&rsquo;re back.
       </p>
 
       <div className="vac-form">
@@ -111,7 +111,7 @@ function VacationForm({ today, existing, onClose }: { today: Day; existing?: Vac
 
         <p className="vac-form__summary" role="status">
           {notSure
-            ? 'Neatly waits until you tap I\u2019m back.'
+            ? 'Household waits until you tap I\u2019m back.'
             : !valid
               ? 'Pick a day after you leave.'
               : `${away} ${away === 1 ? 'day' : 'days'} away. Back on ${weekdayDate(back)}.`}

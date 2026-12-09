@@ -42,7 +42,7 @@ export async function exportBackup(): Promise<File> {
 export async function shareOrDownload(file: File): Promise<void> {
   if (navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: 'Neatly backup' });
+      await navigator.share({ files: [file], title: 'Household backup' });
       return;
     } catch (err) {
       if ((err as Error).name === 'AbortError') return;
@@ -62,10 +62,10 @@ export async function importBackup(file: File): Promise<void> {
   try {
     parsed = JSON.parse(await file.text());
   } catch {
-    throw new Error('This file is not a Neatly backup.');
+    throw new Error('This file is not a Household backup.');
   }
-  if (parsed.format !== FORMAT || !parsed.data) throw new Error('This file is not a Neatly backup.');
-  if ((parsed.version ?? 0) > VERSION) throw new Error('This backup is from a newer version of Neatly. Update the app first.');
+  if (parsed.format !== FORMAT || !parsed.data) throw new Error('This file is not a Household backup.');
+  if ((parsed.version ?? 0) > VERSION) throw new Error('This backup is from a newer version of Household. Update the app first.');
 
   const photos = await Promise.all(
     ((parsed.data.photos ?? []) as { blob: string; thumb: string }[]).map(async (p) => ({

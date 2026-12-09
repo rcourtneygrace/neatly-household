@@ -13,8 +13,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['apple-touch-icon.png', 'favicon.svg'],
       manifest: {
-        name: 'Neatly Household',
-        short_name: 'Neatly',
+        name: 'Household by Tidy Folk',
+        short_name: 'Household',
         description: 'A calm way to run the physical side of your home.',
         start_url: './',
         scope: './',

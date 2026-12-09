@@ -69,7 +69,7 @@ export function JoinScreen() {
         </section>
       ) : !app && !inBrowser ? (
         <section className="settings__group">
-          <p className="settings__text">You've been invited to share a household on Neatly.</p>
+          <p className="settings__text">You've been invited to share a household on Household by Tidy Folk.</p>
           <ol className="settings__steps">
             <li>
               Tap <strong>Copy invite</strong> below.
@@ -78,12 +78,12 @@ export function JoinScreen() {
               Tap the Share button in Safari, then <strong>Add to Home Screen</strong>.
             </li>
             <li>
-              Open Neatly from your Home Screen, go to <strong>Settings</strong>, tap{' '}
+              Open Household from your Home Screen, go to <strong>Settings</strong>, tap{' '}
               <strong>Join someone else's household</strong> and paste the invite.
             </li>
           </ol>
           <p className="settings__hint">
-            Already have Neatly on your Home Screen? Copy the invite and paste it there in Settings.
+            Already have Household on your Home Screen? Copy the invite and paste it there in Settings.
           </p>
           <button
             type="button"
@@ -96,14 +96,14 @@ export function JoinScreen() {
             {copied ? 'Invite copied' : 'Copy invite'}
           </button>
           <button type="button" className="settings__text-button" onClick={() => setInBrowser(true)}>
-            Use Neatly in this browser instead
+            Use Household by Tidy Folk in this browser instead
           </button>
         </section>
       ) : (
         <section className="settings__group">
-          <p className="settings__text">You've been invited to share a household on Neatly.</p>
+          <p className="settings__text">You've been invited to share a household on Household by Tidy Folk.</p>
           <p className="settings__hint">
-            Anything already in Neatly on this phone will be replaced with the shared household.
+            Anything already in Household on this phone will be replaced with the shared household.
           </p>
           <button type="button" className="outline-button outline-button--wide" disabled={busy} onClick={join}>
             Join household
