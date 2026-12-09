@@ -1,19 +1,25 @@
-/* ---------- Wordmark (Figma 4:3) ---------- */
+/* ---------- Wordmark: TF monogram 28 tall + "Household", 7 apart, centered ---------- */
 .wordmark {
   display: flex;
   justify-content: center;
+  align-items: center;
   gap: 7px;
   padding-top: calc(var(--safe-top) + 20px);
-  font-weight: 800;
-  font-size: 0.9375rem;
-  letter-spacing: 3px;
-  line-height: 1;
 }
-.wordmark__dark {
-  color: var(--brand-wordmark-dark);
+.wordmark__monogram {
+  display: block;
+  height: 1.75rem; /* 28 at the default text size */
+  width: auto;
+  aspect-ratio: 146 / 100;
+  flex: none;
 }
-.wordmark__light {
-  color: var(--brand-wordmark-light);
+.wordmark__name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.1875rem;
+  line-height: 1.2632; /* 19/24 */
+  letter-spacing: -0.01em;
+  color: var(--text-ink);
 }
 
 /* ---------- Page header (Records / Plan / Analysis) ---------- */

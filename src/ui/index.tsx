@@ -1,18 +1,18 @@
 import type { ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { Icon } from './Icon';
+import { Monogram } from './Monogram';
 import './components.css';
 
 export { Icon } from './Icon';
 
+/** TF monogram + "Household", centered at the top of each tab screen. */
 export function Wordmark() {
   return (
-    <div className="wordmark" aria-label="Neatly Household">
-      <span className="wordmark__dark" aria-hidden>
-        NEATLY.
-      </span>
-      <span className="wordmark__light" aria-hidden>
-        HOUSEHOLD
+    <div className="wordmark" role="img" aria-label="Household by Tidy Folk">
+      <Monogram className="wordmark__monogram" />
+      <span className="wordmark__name" aria-hidden>
+        Household
       </span>
     </div>
   );
