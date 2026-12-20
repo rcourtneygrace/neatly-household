@@ -126,3 +126,9 @@ check, then adds the tasks and the new Opening/Closing steps in one go (`src/dat
 - It only adds. A task with the same name in the same department starts left out; new steps go after the existing ones.
 - A schedule or department the app does not have becomes the closest one and is flagged in the check step.
 - Records are not part of an import.
+
+## Clear entire system
+
+Settings → Start over (owner request, 2026-12-19, for testing). Removes tasks, Opening/Closing steps, occurrences and
+day logs (`src/data/clearSystem.ts`); records, settings, seasons and days off stay. Rows are deleted by id so the clear
+reaches every phone in a shared household, and the confirm sheet says so. Restoring a backup brings it all back.

@@ -11,6 +11,8 @@ import { useHouseholdDay } from '../../data/day';
 import { addDays, hhmmLabel, toDay, weekdayDate } from '../../domain/dates';
 import { holidayOn, offDaySpans, yearlyHolidays } from '../../domain/holidays';
 import { dayOffOn } from '../../domain/schedule';
+import { clearSystem } from '../../data/clearSystem';
+import { useSyncState } from '../../data/sync';
 import { exportBackup, importBackup, shareOrDownload } from '../../data/backup';
 import { loadSampleRecords } from '../../data/sampleRecords';
 import { loadSuggestedTasks } from '../../data/suggestedTasks';
@@ -38,6 +40,8 @@ export function SettingsScreen() {
   const [vacationSheet, setVacationSheet] = useState(false);
   const [todaySheet, setTodaySheet] = useState(false);
   const [planSheet, setPlanSheet] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
+  const sync = useSyncState();
   const fileRef = useRef<HTMLInputElement>(null);
   const trip = useLiveQuery(async () => currentOrNextVacation(await db.vacations.toArray(), T), [T]);
   // Today's day off (marked, or a yearly day nobody set to work) and the next one coming up
@@ -77,6 +81,16 @@ export function SettingsScreen() {
     const n = name.trim();
     if (n && n !== household.name) updateHousehold({ name: n });
     else setName(household.name);
+  };
+
+  const saveBackup = async () => {
+    setStatus('Preparing backup…');
+    try {
+      await shareOrDownload(await exportBackup());
+      setStatus(undefined);
+    } catch {
+      setStatus('The backup could not be made. Please try again.');
+    }
   };
 
   const vacationDetail = !trip
@@ -156,15 +170,7 @@ export function SettingsScreen() {
         <RowButton
           icon="save"
           title="Save a backup"
-          onClick={async () => {
-            setStatus('Preparing backup…');
-            try {
-              await shareOrDownload(await exportBackup());
-              setStatus(undefined);
-            } catch {
-              setStatus('The backup could not be made. Please try again.');
-            }
-          }}
+          onClick={saveBackup}
         />
         <RowButton icon="restore" title="Restore from a backup" onClick={() => fileRef.current?.click()} />
         <input
@@ -207,6 +213,16 @@ export function SettingsScreen() {
         />
       </Group>
 
+      <Group title="Start over" footer="Your records, settings and days off stay.">
+        <RowButton
+          icon="close"
+          title="Clear entire system"
+          detail="All tasks, Opening and Closing steps, and check-offs"
+          tone="clay"
+          onClick={() => setConfirmClear(true)}
+        />
+      </Group>
+
       {status && (
         <p className="settings__toast" role="status">
           {status}
@@ -220,6 +236,30 @@ export function SettingsScreen() {
         today={T}
         existing={trip ?? undefined}
         onClose={() => setVacationSheet(false)}
+      />
+
+      <ActionSheet
+        open={confirmClear}
+        title="Clear your entire system?"
+        message={`Every task, your Opening and Closing steps, and all check-off history will be removed${
+          sync?.key ? ' for everyone who shares this household' : ''
+        }. This can't be undone, so save a backup first if you might want it back.`}
+        onClose={() => setConfirmClear(false)}
+        actions={[
+          { label: 'Save a backup first', onSelect: saveBackup },
+          {
+            label: 'Clear entire system',
+            tone: 'clay',
+            onSelect: async () => {
+              try {
+                await clearSystem();
+                setStatus('Your system is cleared.');
+              } catch {
+                setStatus('The system could not be cleared, and nothing was removed. Please try again.');
+              }
+            },
+          },
+        ]}
       />
 
       <ActionSheet
