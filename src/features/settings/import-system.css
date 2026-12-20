@@ -1,0 +1,84 @@
+/* Settings → Import a system */
+.import-system {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-top: 8px;
+}
+.import-system .import-system__text {
+  min-height: 180px;
+  /* 16px keeps iPhone Safari from zooming in on the field */
+  font-size: max(16px, var(--fs-body-15));
+}
+.import-system__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  border: 1px solid var(--border-default);
+  border-radius: 14px;
+  background: var(--surface-white);
+}
+.import-system__list li + li {
+  border-top: 1px solid var(--border-default);
+}
+/* The Import button stays in reach on a long list */
+.import-system__footer {
+  position: sticky;
+  bottom: 0;
+  padding: 12px 0 calc(env(safe-area-inset-bottom) + 12px);
+  background: var(--surface-white);
+}
+.import-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 12px 14px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.import-row:active {
+  background: var(--surface-tint-light);
+}
+.import-row__check {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--brand-primary);
+  border-radius: 50%;
+  background: var(--brand-primary);
+  color: var(--surface-white);
+}
+.import-row--off .import-row__check {
+  border-color: var(--border-input);
+  background: none;
+}
+.import-row__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.import-row__title {
+  font-size: var(--fs-body-15);
+  font-weight: 600;
+  color: var(--text-ink);
+}
+.import-row--off .import-row__title {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+.import-row__detail {
+  font-size: var(--fs-caption);
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+.import-row__flag {
+  font-size: var(--fs-caption);
+  line-height: 1.35;
+  color: var(--clay-text);
+}

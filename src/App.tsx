@@ -7,6 +7,7 @@ import { RoutineEditScreen } from './features/plan/RoutineEditScreen';
 import { PlanSettingsScreen } from './features/settings/PlanSettingsScreen';
 import { BusinessHoursScreen } from './features/settings/BusinessHoursScreen';
 import { DaysOffScreen } from './features/settings/DaysOffScreen';
+import { ImportSystemScreen } from './features/settings/ImportSystemScreen';
 import { JoinScreen } from './features/settings/JoinScreen';
 import { SeasonsScreen } from './features/settings/SeasonsScreen';
 import { RecordsScreen } from './features/records/RecordsScreen';
@@ -55,6 +56,7 @@ const router = createHashRouter([
   { path: '/settings/plan/seasons', element: <SeasonsScreen /> },
   { path: '/join/:key', element: <JoinScreen /> },
   { path: '/settings/days-off', element: <DaysOffScreen /> },
+  { path: '/settings/import', element: <ImportSystemScreen /> },
   { path: '/settings/hours', element: <BusinessHoursScreen /> },
   { path: '*', element: <Navigate to="/today" replace /> },
 ]);

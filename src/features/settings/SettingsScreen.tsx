@@ -181,6 +181,12 @@ export function SettingsScreen() {
       </Group>
 
       <Group title="Getting started" footer="Nothing already in Household is changed.">
+        <RowLink
+          icon="tab-plan"
+          title="Import a system"
+          detail="Work it out with your AI, then bring it all in"
+          to="/settings/import"
+        />
         <RowButton
           icon="sparkle"
           title="Add suggested tasks"

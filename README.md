@@ -114,3 +114,15 @@ Before the open time it is still the evening before: its Closing stays up, and c
 - A task due on a day off moves to the next day that is not one (`windowEnd`), as a normal task.
 - "Back to work" deletes a one-off day off, or sets `DayLog.workday` for a holiday (that date only).
 - Days off can be marked up to 7 days back (Settings → Days off).
+
+## Import a system
+
+Settings → Getting started → Import a system (owner request, 2026-12-19; modeled on Menu's batch import; its place in
+Settings is for now). The owner talks their system through with any AI, then
+sends the copied prompt at the end of that chat; it only formats the entire system. The screen reads the pasted text (`src/domain/importSystem.ts`), shows it to
+check, then adds the tasks and the new Opening/Closing steps in one go (`src/data/importSystem.ts`).
+
+- Format: `# Opening` / `# Closing` with bulleted steps, and `# Task name` with `Area:`, `When:` and `Notes:`.
+- It only adds. A task with the same name in the same department starts left out; new steps go after the existing ones.
+- A schedule or department the app does not have becomes the closest one and is flagged in the check step.
+- Records are not part of an import.
