@@ -28,34 +28,34 @@
   color: var(--text-muted);
   font-size: var(--fs-small);
 }
-.ptrack__bar-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.ptrack__bar-label {
-  flex: 0 0 38px;
-  color: var(--text-muted);
-  font-size: var(--fs-small);
-}
 .ptrack__bar {
   position: relative;
-  flex: 1;
-  height: 6px;
-  border-radius: 3px;
-  background: var(--border-default);
-  overflow: hidden;
+  display: block;
+  height: 10px;
+  margin: 4px 0 2px;
+  border-radius: 999px;
+  background: var(--surface-tint-strong);
+  box-shadow: inset 0 1px 2px rgba(12, 48, 81, 0.08);
 }
 .ptrack__fill {
   position: absolute;
   inset: 0 auto 0 0;
-  border-radius: 3px;
+  min-width: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--brand-sky-light), var(--brand-sky) 45%, var(--brand-primary));
 }
-.ptrack__bar--time .ptrack__fill {
-  background: var(--text-faint);
-}
-.ptrack__bar--tasks .ptrack__fill {
+/* Today: a white-ringed dot at the end of the fill */
+.ptrack__dot {
+  position: absolute;
+  top: 50%;
+  right: -2px;
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--surface-white);
+  border-radius: 50%;
   background: var(--brand-primary);
+  box-shadow: 0 1px 3px rgba(12, 48, 81, 0.25);
+  transform: translateY(-50%);
 }
 .ptrack__bottom {
   color: var(--text-subhead);

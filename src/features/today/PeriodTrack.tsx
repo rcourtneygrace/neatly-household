@@ -1,25 +1,23 @@
 import { doneText, elapsed, paceText, resetText, timeLeftText, type PeriodTracker } from '../../domain/tracker';
 import './period-track.css';
 
-function Bar({ label, value, tone }: { label: string; value: number; tone: 'time' | 'tasks' }) {
+/** How much of the period has gone by, with a dot marking today */
+function TimeBar({ value, label }: { value: number; label: string }) {
   const pct = Math.round(value * 100);
   return (
-    <div className="ptrack__bar-row">
-      <span className="ptrack__bar-label">{label}</span>
-      <span className={`ptrack__bar ptrack__bar--${tone}`} role="img" aria-label={`${label}: ${pct}%`}>
-        <span className="ptrack__fill" style={{ width: `${pct}%` }} />
+    <span className="ptrack__bar" role="img" aria-label={label}>
+      <span className="ptrack__fill" style={{ width: `${pct}%` }}>
+        <span className="ptrack__dot" aria-hidden />
       </span>
-    </div>
+    </span>
   );
 }
 
 /**
- * How far along a week, month, season or year is, next to how much of it is done.
- * The two bars side by side show at a glance whether there's plenty of time for what's left.
+ * How far along a week, month, season or year is, and how many of its tasks are done.
  */
 export function PeriodTrack({ p, showName = false }: { p: PeriodTracker; showName?: boolean }) {
   const pace = paceText(p);
-  const tasks = p.total ? p.done / p.total : 0;
   return (
     <div className="ptrack">
       <p className="ptrack__top">
@@ -27,8 +25,7 @@ export function PeriodTrack({ p, showName = false }: { p: PeriodTracker; showNam
         <span className="ptrack__left">{timeLeftText(p)}</span>
         <span className="ptrack__reset">{resetText(p)}</span>
       </p>
-      <Bar label="Time" value={elapsed(p)} tone="time" />
-      {p.total > 0 && <Bar label="Tasks" value={tasks} tone="tasks" />}
+      <TimeBar value={elapsed(p)} label={`${Math.round(elapsed(p) * 100)}% of ${p.name.toLowerCase()} has gone by`} />
       <p className="ptrack__bottom">
         {doneText(p)}
         {pace && ` · ${pace}`}
