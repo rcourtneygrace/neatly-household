@@ -7,6 +7,8 @@ import type { Day } from '../../domain/dates';
 import { offerRank, type TodayItem, type TodayView } from '../../domain/schedule';
 import { CADENCE_LABEL } from '../../domain/tasks';
 import { MetaLine, TagPill } from './rows';
+import { PeriodTrack } from './PeriodTrack';
+import type { PeriodTracker, TrackedCadence } from '../../domain/tracker';
 import './deep-task.css';
 
 const STEPS: Cadence[] = ['weekly', 'monthly', 'seasonal', 'yearly'];
@@ -54,6 +56,7 @@ export function BuildYourDay({
   addMode = false,
   deptName,
   deepDetails,
+  trackers,
   onClose,
   onDone,
 }: {
@@ -66,6 +69,8 @@ export function BuildYourDay({
   deptName: (id: string) => string;
   /** Deep cleaning details line: "Kitchen · Last done in July" */
   deepDetails?: (i: TodayItem) => string;
+  /** Time left and tasks done in each period, shown at the top of its step */
+  trackers?: Record<TrackedCadence, PeriodTracker>;
   /** applied = changes were saved (Edit my day applies on close) */
   onClose: (applied: boolean) => void;
   onDone: (picked: TodayItem[], dropped: TodayItem[]) => void;
@@ -214,6 +219,7 @@ export function BuildYourDay({
                 : `Pick what you\u2019d like to do today. The rest stay for later this ${PERIOD_WORD[current.cadence]}.`}
               {hasPriority && ' Priority tasks were missed last time.'}
             </p>
+            {trackers && <PeriodTrack p={trackers[current.cadence as TrackedCadence]} />}
           </>
         )}
       </div>

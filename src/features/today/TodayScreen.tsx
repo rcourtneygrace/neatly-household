@@ -27,6 +27,8 @@ import { dayOffMessage, holidayOn, yearlyHolidays } from '../../domain/holidays'
 import { addDays, clockTime, fromDay, weekdayDate, hhmmLabel, longDate, toDay, type Day } from '../../domain/dates';
 import { buildToday, dayOffOn, plainMeta, type TodayItem, type TodayView } from '../../domain/schedule';
 import { BuildYourDay } from './BuildYourDay';
+import { PeriodTrackCard } from './PeriodTrack';
+import { periodTrackers } from '../../domain/tracker';
 import { SkipSheet, TaskActionsSheet } from './TaskActionsSheet';
 import { MetaLine, TagPill } from './rows';
 import { removeOneOff, restoreOneOff } from '../../data/tasks';
@@ -318,6 +320,7 @@ function Today({ data, now, T }: { data: TodayData; now: Date; T: Day }) {
           addMode={addMode}
           deptName={deptName}
           deepDetails={(i) => deepDetails(i.task, ownOf(i.task.id), i.inst.key, deptName(i.task.departmentId), T)}
+          trackers={periodTrackers(data.tasks, data.occurrences, T, household)}
           onClose={async (applied) => {
             setBuilding(false);
             if (!applied && !log?.dayBuilt) await dismissBuildDay(T);
@@ -666,6 +669,18 @@ function ClosedView({
       ) : (
         <p className="done-day__none">Nothing checked off today. Tomorrow is a fresh start.</p>
       )}
+
+      <section className="today-section" aria-labelledby="time-left">
+        <div className="today-section__head">
+          <div>
+            <p className="kicker">Before things start fresh</p>
+            <h2 id="time-left" className="today-section__title">
+              Time left
+            </h2>
+          </div>
+        </div>
+        <PeriodTrackCard trackers={Object.values(periodTrackers(data.tasks, data.occurrences, T, data.household))} />
+      </section>
 
       <section className="today-section" aria-labelledby="upcoming">
         <div className="today-section__head">
