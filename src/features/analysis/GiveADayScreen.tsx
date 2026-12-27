@@ -10,6 +10,8 @@ import { addDays, fromDay, makeDay, shortDate, toDay, type Day } from '../../dom
 import { countWord, rhythm, nextWeekday, resetDays, taskStats } from '../../domain/analysis';
 import { buildToday, cadenceShort, type TodayItem } from '../../domain/schedule';
 import { pushTo } from '../../data/today';
+import { moveOneOff } from '../../data/tasks';
+import { isOneOff } from '../../domain/kinds';
 import { CADENCE_LABEL, MONTHS, WEEKDAYS } from '../../domain/tasks';
 import '../records/record-form.css';
 import '../today/today.css';
@@ -25,7 +27,8 @@ export function GiveADayScreen({ mode = 'give' }: { mode?: 'give' | 'push' }) {
   const data = useAnalysisData(T);
   const { taskId } = useParams();
   if (!data) return null;
-  const task = data.tasks.find((t) => t.id === taskId);
+  // "Push to a later date" also moves one-offs
+  const task = data.tasks.find((t) => t.id === taskId) ?? (mode === 'push' ? data.oneOffs.find((t) => t.id === taskId) : undefined);
   if (!task) return <Navigate to="/analysis" replace />;
   return <GiveADay data={data} task={task} T={T} mode={mode} />;
 }
@@ -63,6 +66,7 @@ function longDay(day: Day) {
 function GiveADay({ data, task, T, mode }: { data: AnalysisData; task: Task; T: Day; mode: 'give' | 'push' }) {
   const navigate = useNavigate();
   const push = mode === 'push';
+  const oneOff = isOneOff(task);
   const dept = data.departments.find((d) => d.id === task.departmentId)?.name ?? '';
   const year = useMemo(() => ({ from: addDays(T, -365), to: T }), [T]);
   const days = resetDays(rhythm(data, year.from, year.to));
@@ -96,7 +100,8 @@ function GiveADay({ data, task, T, mode }: { data: AnalysisData; task: Task; T: 
   const weekStartDate = t0.getDate() - t0.getDay();
 
   const onAdd = async () => {
-    if (push && item) await pushTo(item, picked);
+    if (push && oneOff) await moveOneOff(task.id, picked);
+    else if (push && item) await pushTo(item, picked);
     else await giveItADay(task, picked, data.cal);
     goBack(navigate, push ? '/today' : '/analysis');
   };
@@ -109,7 +114,7 @@ function GiveADay({ data, task, T, mode }: { data: AnalysisData; task: Task; T: 
         <p className="kicker">{push ? 'Push to a later date' : 'Give it a day'}</p>
         <h1 className="give__title">{task.name}</h1>
         <p className="give__intro">
-          {dept} · {CADENCE_LABEL[task.cadence]}.
+          {oneOff ? 'One-off' : `${dept} · ${CADENCE_LABEL[task.cadence]}`}.
           {push
             ? ' Choose a day to move it to, just this once.'
             : `${setAside > 0 ? ` It has been set aside ${countWord(setAside)}.` : ''} Choose a day to catch up, just this once.`}

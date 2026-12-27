@@ -206,3 +206,66 @@
   padding-bottom: 4px;
   background: var(--surface-white);
 }
+
+/* Repeating | One-off (Figma 68:382): 48 tall, radius 10, 1px outline, selected side tinted */
+.side-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 48px;
+  margin-bottom: 12px;
+  border: 1px solid var(--border-input);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.side-toggle__option {
+  font-size: var(--fs-body-14);
+  color: var(--text-ink);
+  background: var(--surface-white);
+}
+.side-toggle__option + .side-toggle__option {
+  border-left: 1px solid var(--border-input);
+}
+.side-toggle__option.is-selected {
+  background: var(--surface-tint);
+  color: var(--brand-primary);
+}
+.side-toggle__option:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: -3px;
+}
+
+/* One-off rows (Figma 74:178): name over date, trash can with a 44 x 44 tap area */
+.one-off-row {
+  display: flex;
+  align-items: center;
+  min-height: 78px;
+  padding-right: 8px;
+  border-radius: var(--r-row);
+  background: var(--surface-row);
+}
+.one-off-row__main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+  padding: 10px 8px 10px 16px;
+  color: var(--text-ink);
+  text-decoration: none;
+}
+.one-off-row__when {
+  font-size: var(--fs-body-14);
+  color: var(--text-muted);
+}
+.one-off-row__trash {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  color: var(--text-muted);
+}
+

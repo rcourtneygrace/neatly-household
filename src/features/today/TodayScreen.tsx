@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Icon, Wordmark } from '../../ui';
 import { useNow } from '../../ui/useNow';
@@ -17,9 +17,10 @@ import {
   undo,
   useTodayData,
   type TodayData,
-  type UndoSnapshot,
 } from '../../data/today';
-import type { RoutineTemplate } from '../../data/types';
+import type { Cadence, Occurrence, RoutineTemplate } from '../../data/types';
+
+const CYCLE_WORD: Record<Cadence, string> = { daily: 'day', weekly: 'week', monthly: 'month', seasonal: 'season', yearly: 'year' };
 import { useHouseholdDay } from '../../data/day';
 import { closingTime, hoursOn, routinesOn, setDayOnly } from '../../domain/hours';
 import { dayOffMessage, holidayOn, yearlyHolidays } from '../../domain/holidays';
@@ -28,6 +29,11 @@ import { buildToday, dayOffOn, plainMeta, type TodayItem, type TodayView } from 
 import { BuildYourDay } from './BuildYourDay';
 import { SkipSheet, TaskActionsSheet } from './TaskActionsSheet';
 import { MetaLine, TagPill } from './rows';
+import { removeOneOff, restoreOneOff } from '../../data/tasks';
+import { isDeep, isOneOff } from '../../domain/kinds';
+import { DeepTaskRow, DeepTaskSheet } from './DeepTask';
+import { deepDetails } from '../../domain/deep';
+import { UndoToast } from '../../ui/UndoToast';
 import './today.css';
 import './task-sheet.css';
 
@@ -57,13 +63,14 @@ function useTodayView(data: TodayData, T: Day): { view: TodayView; openedDays: S
       buildToday({
         today: T,
         tasks: data.tasks,
+        oneOffs: data.oneOffs,
         occurrences: data.occurrences,
         cal: household,
         clearWhenChecked: household.clearWhenChecked,
         openedDays,
         vacations: data.offDays,
       }),
-    [T, data.tasks, data.occurrences, household, openedDays, data.offDays],
+    [T, data.tasks, data.oneOffs, data.occurrences, household, openedDays, data.offDays],
   );
   return { view, openedDays };
 }
@@ -73,11 +80,20 @@ function Today({ data, now, T }: { data: TodayData; now: Date; T: Day }) {
   const { household } = data;
   const [building, setBuilding] = useState(false);
   const [actionsFor, setActionsFor] = useState<TodayItem | null>(null);
+  const [deepFor, setDeepFor] = useState<string | null>(null);
   const [skipFor, setSkipFor] = useState<TodayItem | null>(null);
-  const [toast, setToast] = useState<{ text: string; snap: UndoSnapshot } | null>(null);
+  const [toast, setToast] = useState<{ text: string; onUndo: () => void } | null>(null);
   const { view, openedDays } = useTodayView(data, T);
   const dept = useMemo(() => new Map(data.departments.map((d) => [d.id, d.name])), [data.departments]);
   const deptName = (id: string) => dept.get(id) ?? '';
+  const byTask = useMemo(() => {
+    const m = new Map<string, Occurrence[]>();
+    for (const o of data.occurrences) m.set(o.taskId, [...(m.get(o.taskId) ?? []), o]);
+    return m;
+  }, [data.occurrences]);
+  const ownOf = (taskId: string) => byTask.get(taskId) ?? [];
+  // The deep cleaning pop-up follows the live row, so each tap shows right away
+  const deepItem = deepFor ? (view.inProgress.find((i) => i.task.id === deepFor && !i.done) ?? null) : null;
 
   const log = data.dayLogs.find((l) => l.date === T);
   const opened = log?.openingStatus === 'done';
@@ -109,7 +125,12 @@ function Today({ data, now, T }: { data: TodayData; now: Date; T: Day }) {
   };
   const onSkip = async (item: TodayItem, reason: string | null) => {
     const snap = await skipItem(item, reason);
-    setToast({ text: `Skipped ${item.task.name}.`, snap });
+    setToast({ text: `Skipped ${item.task.name}.`, onUndo: () => undo(snap) });
+  };
+  // One-offs: "No longer needed" removes it for good, no reason asked (Undo in case of a slip)
+  const onRemove = async (item: TodayItem) => {
+    await removeOneOff(item.task.id);
+    setToast({ text: `${item.task.name} is off your list`, onUndo: () => restoreOneOff(item.task.id) });
   };
 
   if (dayOff) {
@@ -210,10 +231,10 @@ function Today({ data, now, T }: { data: TodayData; now: Date; T: Day }) {
                 )}
               </div>
             </div>
-            <div className="today-card">
+            <div className="today-card today-card--tasks">
               {view.inProgress.length === 0 ? (
                 <p className="today-card__empty">
-                  {data.tasks.length === 0 ? (
+                  {data.tasks.length === 0 && data.oneOffs.length === 0 ? (
                     <>
                       Nothing here yet. <Link to="/plan">Add tasks in Plan</Link>.
                     </>
@@ -226,16 +247,34 @@ function Today({ data, now, T }: { data: TodayData; now: Date; T: Day }) {
                   )}
                 </p>
               ) : (
-                view.inProgress.map((item) => (
-                  <TaskCheckRow
-                    key={item.task.id}
-                    item={item}
-                    department={deptName(item.task.departmentId)}
-                    T={T}
-                    onMore={() => setActionsFor(item)}
-                  />
-                ))
+                view.inProgress.map((item) =>
+                  isDeep(item.task) ? (
+                    <DeepTaskRow
+                      key={item.task.id}
+                      item={item}
+                      own={ownOf(item.task.id)}
+                      department={deptName(item.task.departmentId)}
+                      T={T}
+                      onOpen={() => setDeepFor(item.task.id)}
+                    />
+                  ) : (
+                    <TaskCheckRow
+                      key={item.task.id}
+                      item={item}
+                      department={deptName(item.task.departmentId)}
+                      T={T}
+                      onMore={() => setActionsFor(item)}
+                    />
+                  ),
+                )
               )}
+              {/* A quiet last line, always there; the heading's spot belongs to Build Your Day */}
+              <Link to="/plan/one-offs/new" className="add-one-off">
+                <span className="add-one-off__plus" aria-hidden>
+                  <Icon name="plus" size={18} />
+                </span>
+                Add a one-off
+              </Link>
             </div>
           </section>
 
@@ -278,6 +317,7 @@ function Today({ data, now, T }: { data: TodayData; now: Date; T: Day }) {
           edit={!!log?.dayBuilt}
           addMode={addMode}
           deptName={deptName}
+          deepDetails={(i) => deepDetails(i.task, ownOf(i.task.id), i.inst.key, deptName(i.task.departmentId), T)}
           onClose={async (applied) => {
             setBuilding(false);
             if (!applied && !log?.dayBuilt) await dismissBuildDay(T);
@@ -295,37 +335,26 @@ function Today({ data, now, T }: { data: TodayData; now: Date; T: Day }) {
         onClose={() => setActionsFor(null)}
         onPush={(i) => navigate(`/today/push/${i.task.id}`)}
         onSkip={(i) => setSkipFor(i)}
+        onEdit={(i) => navigate(isOneOff(i.task) ? `/plan/one-offs/${i.task.id}` : `/plan/tasks/${i.task.id}`)}
+        onRemove={onRemove}
+      />
+      <DeepTaskSheet
+        item={deepItem}
+        own={deepItem ? ownOf(deepItem.task.id) : []}
+        department={deepItem ? deptName(deepItem.task.departmentId) : ''}
+        T={T}
+        onClose={() => setDeepFor(null)}
+        onPush={(i) => navigate(`/today/push/${i.task.id}`)}
+        onNotNeeded={async (i) => {
+          // Clears the big task for this cycle only; it comes back next cycle
+          const snap = await skipItem(i, null);
+          setToast({ text: `${i.task.name} isn’t needed this ${CYCLE_WORD[i.task.cadence]}`, onUndo: () => undo(snap) });
+        }}
         onEdit={(i) => navigate(`/plan/tasks/${i.task.id}`)}
       />
       <SkipSheet item={skipFor} onClose={() => setSkipFor(null)} onSkip={onSkip} />
-      {toast && <UndoToast text={toast.text} onUndo={() => undo(toast.snap)} onDone={() => setToast(null)} />}
+      {toast && <UndoToast text={toast.text} onUndo={toast.onUndo} onDone={() => setToast(null)} />}
     </main>
-  );
-}
-
-/** "Skipped <task>. Undo" for about 5 seconds. */
-function UndoToast({ text, onUndo, onDone }: { text: string; onUndo: () => void; onDone: () => void }) {
-  const done = useRef(onDone);
-  useEffect(() => {
-    done.current = onDone;
-  });
-  useEffect(() => {
-    const id = window.setTimeout(() => done.current(), 5000);
-    return () => window.clearTimeout(id);
-  }, [text]);
-  return (
-    <div className="undo-toast" role="status">
-      <span>{text}</span>
-      <button
-        type="button"
-        onClick={() => {
-          onUndo();
-          onDone();
-        }}
-      >
-        Undo
-      </button>
-    </div>
   );
 }
 
@@ -502,7 +531,7 @@ function DailySection({ items, deptName, T }: { items: TodayItem[]; deptName: (i
           </button>
         </div>
       ) : (
-        <div className="today-card">
+        <div className="today-card today-card--tasks">
           {items.map((item) => (
             <TaskCheckRow
               key={item.task.id}
@@ -553,6 +582,7 @@ function ClosedView({
   const next = buildToday({
     today: tomorrow,
     tasks: data.tasks,
+    oneOffs: data.oneOffs,
     occurrences: data.occurrences,
     cal: data.household,
     clearWhenChecked: true,

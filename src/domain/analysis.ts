@@ -2,6 +2,7 @@ import type { Cadence, DayLog, Department, Occurrence, Task } from '../data/type
 import { addDays, fromDay, toDay, weekdayOf, type Day } from './dates';
 import { dailyOn, doneDay, inVacation, instancesAround, windowEnd, occKey, type Instance, type PlanCalendar, type VacationSpan } from './schedule';
 import { CADENCE_LABEL, WEEKDAYS } from './tasks';
+import { isDeep, RULES } from './kinds';
 
 /**
  * Analysis: pure functions over tasks, occurrences and day logs.
@@ -484,4 +485,53 @@ export function countWord(n: number): string {
 /** Next date on or after `from` that falls on `weekday`. */
 export function nextWeekday(from: Day, weekday: number): Day {
   return addDays(from, (weekday - weekdayOf(from) + 7) % 7);
+}
+
+/* ---------- Deep cleaning (build plan 3.7 C) ---------- */
+
+/**
+ * "Could use some love": how many cycles in a row ended unfinished, once that reaches 2 (monthly,
+ * seasonal) or 1 (yearly); otherwise 0. "Good enough!" counts as done, "Not needed" ends the run
+ * without counting, and nothing counts while on vacation. Gone once it's done this cycle or given
+ * a day.
+ */
+export function needsLove(s: TaskStats): number {
+  if (!isDeep(s.task)) return 0;
+  const need = RULES.loveAfterMissed[s.task.cadence];
+  if (!need) return 0;
+  const last = s.judged[s.judged.length - 1];
+  if (last?.outcome === 'open' && last.occ?.pinned && last.occ.status === 'open') return 0;
+  let streak = 0;
+  for (let i = s.judged.length - 1; i >= 0; i--) {
+    const o = s.judged[i].outcome;
+    if (o === 'open') continue;
+    if (o !== 'missed') break;
+    streak++;
+  }
+  return streak >= need ? streak : 0;
+}
+
+/** For a deep task: the next less often rhythm it can have (Monthly → Seasonal → Yearly). */
+export function deepLessOften(c: Cadence): Cadence | null {
+  return c === 'monthly' ? 'seasonal' : c === 'seasonal' ? 'yearly' : null;
+}
+
+/**
+ * A checklist item left undone in each of the last 3 finished cycles (section 9), if any: the
+ * gentle "You usually skip …" note.
+ */
+export function usuallySkipped(s: TaskStats): string | null {
+  if (!isDeep(s.task)) return null;
+  const finished = s.judged.filter((j) => j.occ?.status === 'done');
+  for (const item of s.task.checklist ?? []) {
+    let run = 0;
+    for (let i = finished.length - 1; i >= 0; i--) {
+      const j = finished[i];
+      if (item.addedOn && item.addedOn > j.inst.end) break;
+      if ((j.occ?.checked ?? []).includes(item.id)) break;
+      run++;
+    }
+    if (run >= RULES.itemNoteAfter) return item.text;
+  }
+  return null;
 }

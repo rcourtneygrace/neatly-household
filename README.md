@@ -132,3 +132,11 @@ check, then adds the tasks and the new Opening/Closing steps in one go (`src/dat
 Settings → Start over (owner request, 2026-12-19, for testing). Removes tasks, Opening/Closing steps, occurrences and
 day logs (`src/data/clearSystem.ts`); records, settings, seasons and days off stay. Rows are deleted by id so the clear
 reaches every phone in a shared household, and the confirm sheet says so. Restoring a backup brings it all back.
+
+## Deep cleaning and one-off tasks
+
+Build plan "Deep Cleaning + One-off Tasks" (approved December 26, 2026). Regular tasks work exactly as before; rows saved earlier have no `kind` and count as regular. No database version change and no sync-server change: both kinds live in the `tasks` table.
+
+- **Deep cleaning** (`kind: 'deep'`): a monthly, seasonal or yearly task with a `checklist`. Each cycle's ticks (`checked`) and order (`order`, set once per cycle) are stored on that cycle's Occurrence. Finishing: the last item, "Good enough!", or the Today circle. "Not needed" is the existing skip status, for this cycle only. Never Priority. The order at reset, "Last done in…", the Top pick and "Could use some love" are in `src/domain/deep.ts` and `src/domain/analysis.ts`.
+- **One-off** (`kind: 'oneOff'`): a name, `date` and notes. Shows by date (more than 7 days away, Plan only; 3–7, Coming Soon; 0–2, In Progress with Heads up; past, Priority). Stored paused so a phone on an older version never schedules it. "No longer needed" and the Plan trash can soft-delete it, with Undo.
+- The adjustable defaults (section 9) are in `RULES` in `src/domain/kinds.ts`.

@@ -1,0 +1,36 @@
+/* "Skipped … Undo" / "… is off your list  Undo" (Figma 74:397) */
+.undo-toast {
+  position: fixed;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: calc(var(--nav-height) + 12px);
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 2px 4px 2px 16px;
+  border-radius: 12px;
+  background: var(--text-ink);
+  color: var(--surface-white);
+  font-size: var(--fs-body-14);
+}
+/* Plan: sits above the main button */
+.undo-toast--above-button {
+  bottom: calc(var(--nav-height) + 84px);
+}
+.undo-toast button {
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: 0 12px;
+  font-weight: 600;
+  color: var(--surface-white);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.undo-toast button:focus-visible {
+  outline: 2px solid var(--surface-white);
+  outline-offset: -4px;
+  border-radius: 8px;
+}

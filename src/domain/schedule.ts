@@ -1,6 +1,9 @@
 import type { BusinessHours, Cadence, Occurrence, SeasonName, Task } from '../data/types';
 import { isWorkDay, setDayOnly } from './hours';
 import { LAST_DAY, MONTHS, SEASONS, SEASON_LABEL, WEEKDAYS } from './tasks';
+import { isDeep, isOneOff } from './kinds';
+import { waited } from './deep';
+import { oneOffPlace } from './oneOffs';
 import {
   addDays,
   daysBetween,
@@ -155,6 +158,10 @@ export function instancesAround(task: Task, day: Day, cal: PlanCalendar): Instan
       list.push({ key: makeDay(yy, m, 1), start: makeDay(yy, m, 1), end: makeDay(yy, m, lastDayOfMonth(yy, m)), due: null });
     }
   }
+  // Deep cleaning with a set day: after the day it stays available until the month ends (no Priority)
+  if (isDeep(task) && task.cadence === 'monthly' && !every) {
+    list = list.map((i) => ({ ...i, end: i.due ? periodFor('monthly', i.due, cal).end : i.end }));
+  }
   return list.sort((a, b) => a.start.localeCompare(b.start));
 }
 
@@ -184,6 +191,8 @@ export interface TodayItem {
   carriedFrom?: Instance;
   /** A pick from an earlier day that is still unfinished ("Carried over") */
   carriedPick?: boolean;
+  /** Deep cleaning: how long it has waited, relative to its cadence (bigger waited longer) */
+  waited?: number;
 }
 
 export interface ComingSoonGroup {
@@ -219,6 +228,8 @@ export interface TodayInput {
   openedDays: Set<Day>;
   /** Vacation periods: nothing that ends inside one is carried over or counted */
   vacations?: VacationSpan[];
+  /** One-off tasks (build plan 4.2); placed by their date, never offered in Build Your Day */
+  oneOffs?: Task[];
 }
 
 export function occKey(taskId: string, key: Day): string {
@@ -290,7 +301,7 @@ export function buildToday(input: TodayInput): TodayView {
   const soon: { task: Task; when: Day }[] = [];
 
   for (const task of input.tasks) {
-    if (task.paused || task.archived || task.deletedAt) continue;
+    if (task.paused || task.archived || task.deletedAt || isOneOff(task)) continue;
     const since = activeSince(task);
     const own = byTask.get(task.id) ?? [];
 
@@ -328,8 +339,10 @@ export function buildToday(input: TodayInput): TodayView {
     const cur = insts.find((i) => i.start <= T && T <= i.end);
     const last = [...insts].reverse().find((i) => i.end < T);
     const next = insts.find((i) => i.start > T);
+    const deep = isDeep(task);
     const missed = (i: Instance | undefined) => {
-      if (!i || i.end < since) return false;
+      // Deep cleaning never moves to Priority: an unfinished cycle simply ends
+      if (deep || !i || i.end < since) return false;
       const end = windowEnd(i, vacations);
       if (end >= T || inVacation(end, vacations, T)) return false;
       const o = get(task, i);
@@ -349,6 +362,7 @@ export function buildToday(input: TodayInput): TodayView {
           o.plannedFor &&
           o.plannedFor < T &&
           o.status === 'open' &&
+          !(deep && o.periodEnd < T) &&
           !vacationBetween(o.plannedFor, T, vacations, T) &&
           !(cur && curOcc?.status === 'done'),
       )
@@ -383,7 +397,8 @@ export function buildToday(input: TodayInput): TodayView {
     if (row?.carriedPick && setDayOnly(T, cal.businessHours)) row = null;
 
     if (row) {
-      row.tag = tagFor(row, T);
+      row.tag = deep ? deepTag(row, T) : tagFor(row, T);
+      if (deep) row.waited = waited(task, own, T);
       if (!(row.done && input.clearWhenChecked)) inProgress.push(row);
       continue;
     }
@@ -407,9 +422,13 @@ export function buildToday(input: TodayInput): TodayView {
     }
     if (offer) {
       const due = offer.inst.due;
-      const near = !due || offer.priority || (daysBetween(T, due) >= 1 && daysBetween(T, due) <= OFFER_DAYS[task.cadence]);
+      const near =
+        !due ||
+        offer.priority ||
+        (deep ? daysBetween(T, due) <= OFFER_DAYS[task.cadence] : daysBetween(T, due) >= 1 && daysBetween(T, due) <= OFFER_DAYS[task.cadence]);
       if (near) {
-        offer.tag = tagFor(offer, T);
+        offer.tag = deep ? deepTag(offer, T) : tagFor(offer, T);
+        if (deep) offer.waited = waited(task, own, T);
         offers.push(offer);
         continue;
       }
@@ -419,8 +438,32 @@ export function buildToday(input: TodayInput): TodayView {
     }
   }
 
+  for (const task of input.oneOffs ?? []) {
+    if (task.deletedAt || !task.date) continue;
+    const date = task.date;
+    const inst: Instance = { key: date, start: addDays(date, -HEADS_UP_DAYS), end: date, due: date };
+    const o = get(task, inst);
+    if (o?.status === 'done') {
+      // Checked off today: crossed out until tomorrow (and can be un-checked); otherwise gone for good
+      if (completedOn(o) === T && !input.clearWhenChecked) {
+        inProgress.push({ task, inst, kind: 'locked', done: true, planned: false, priority: false, tag: null });
+      }
+      continue;
+    }
+    const place = oneOffPlace(date, T);
+    if (place === 'comingSoon') soon.push({ task, when: date });
+    if (place !== 'priority' && place !== 'inProgress') continue;
+    const priority = place === 'priority';
+    // Added for today: no tag. Otherwise Heads up from 2 days before, through the day itself.
+    const addedForToday = date === T && task.activeSince === T;
+    const tag: Tag | null = priority ? 'priority' : addedForToday ? null : 'headsUp';
+    inProgress.push({ task, inst, kind: 'locked', done: false, planned: false, priority, tag });
+  }
+
   daily.sort((a, b) => a.task.name.localeCompare(b.task.name));
-  inProgress.sort((a, b) => rank(a) - rank(b) || a.task.name.localeCompare(b.task.name));
+  inProgress.sort(
+    (a, b) => rank(a) - rank(b) || (b.waited ?? 0) - (a.waited ?? 0) || a.task.name.localeCompare(b.task.name),
+  );
   offers.sort(
     (a, b) =>
       offerRank(a, T) - offerRank(b, T) ||
@@ -428,7 +471,7 @@ export function buildToday(input: TodayInput): TodayView {
       a.task.name.localeCompare(b.task.name),
   );
 
-  return { daily, inProgress, offers, comingSoon: groupComingSoon(soon, T) };
+  return { daily, inProgress, offers, comingSoon: groupComingSoon(soon, T, cal.weekStart) };
 }
 
 function tagFor(item: TodayItem, T: Day): Tag | null {
@@ -443,9 +486,20 @@ function tagFor(item: TodayItem, T: Day): Tag | null {
   return null;
 }
 
-/** Today's list: Priority picks, then locked, then picks, then carried-over picks. Done rows keep their place. */
+/** Deep cleaning: Heads up from 2 days before its set day, through the day itself; then no tag. */
+function deepTag(item: TodayItem, T: Day): Tag | null {
+  if (item.done || !item.inst.due) return null;
+  const d = daysBetween(T, item.inst.due);
+  return d >= 0 && d <= HEADS_UP_DAYS ? 'headsUp' : null;
+}
+
+/**
+ * Today's list: Priority picks, then deep cleaning tasks (longest-waiting first), then locked, then
+ * picks, then carried-over picks. Done rows keep their place.
+ */
 function rank(i: TodayItem): number {
   if (i.priority) return 0;
+  if (isDeep(i.task)) return 0.5;
   if (i.kind === 'locked') return 1;
   if (i.carriedPick) return 3;
   return 2;
@@ -454,19 +508,26 @@ function rank(i: TodayItem): number {
 /** Build Your Day order: Priority, then Heads up, then the rest. */
 export function offerRank(i: TodayItem, T: Day): number {
   if (i.priority) return 0;
+  if (isDeep(i.task)) return i.tag === 'headsUp' ? 1 : 2;
   if (i.inst.due && daysBetween(T, i.inst.due) <= HEADS_UP_DAYS) return 1;
   return 2;
 }
 
-function groupComingSoon(items: { task: Task; when: Day }[], T: Day): ComingSoonGroup[] {
+function groupComingSoon(items: { task: Task; when: Day }[], T: Day, weekStart = 0): ComingSoonGroup[] {
   const t = fromDay(T);
+  // One-offs go under "This week" / "Next week", above the month groups
+  const weekOf = (d: Day) => addDays(d, -((weekdayOf(d) - weekStart + 7) % 7));
+  const thisWeek: ComingSoonGroup = { label: 'This week', items: [] };
+  const nextWeek: ComingSoonGroup = { label: 'Next week', items: [] };
   const nextMonth = new Date(t.getFullYear(), t.getMonth() + 1, 1);
   const thisMonth: ComingSoonGroup = { label: 'Later this month', items: [] };
   const next: ComingSoonGroup = { label: `Next month · ${MONTHS[nextMonth.getMonth()]}`, items: [] };
   const later: ComingSoonGroup = { label: 'Later this year', items: [] };
   for (const { task, when } of items.sort((a, b) => a.when.localeCompare(b.when) || a.task.name.localeCompare(b.task.name))) {
     const w = fromDay(when);
-    if (w.getFullYear() === t.getFullYear() && w.getMonth() === t.getMonth()) {
+    if (isOneOff(task)) {
+      (weekOf(when) === weekOf(T) ? thisWeek : nextWeek).items.push({ task, when, pill: shortDate(when) });
+    } else if (w.getFullYear() === t.getFullYear() && w.getMonth() === t.getMonth()) {
       thisMonth.items.push({ task, when, pill: shortDate(when) });
     } else if (w.getFullYear() === nextMonth.getFullYear() && w.getMonth() === nextMonth.getMonth()) {
       next.items.push({ task, when, pill: monthShort(when) });
@@ -474,7 +535,7 @@ function groupComingSoon(items: { task: Task; when: Day }[], T: Day): ComingSoon
       later.items.push({ task, when, pill: monthShort(when) });
     }
   }
-  return [thisMonth, next, later].filter((g) => g.items.length > 0);
+  return [thisWeek, nextWeek, thisMonth, next, later].filter((g) => g.items.length > 0);
 }
 
 /* ---------- Labels for Today rows (Figma: "Kitchen · 1st of month · Oct 1") ---------- */
@@ -512,6 +573,7 @@ export interface RowMeta {
 }
 
 export function rowMeta(item: TodayItem, department: string, T: Day): RowMeta {
+  if (isOneOff(item.task)) return oneOffMeta(item, T);
   const label = cadenceShort(item.task);
   const due = item.inst.due;
   if (item.carriedPick && !item.done) return { text: `${department} · ${label} · `, emphasis: 'Carried over', clay: false };
@@ -527,8 +589,19 @@ export function rowMeta(item: TodayItem, department: string, T: Day): RowMeta {
   return { text: `${department} · ${label}`, clay: false };
 }
 
-/** "Kitchen · Monthly", with no dates or emphasis (done rows, Coming Soon, the review panel). */
+/** One-offs: "One-off · Oct 23", the date in the Heads up or Priority color. */
+function oneOffMeta(item: TodayItem, T: Day): RowMeta {
+  const due = item.inst.due!;
+  const when = due === T ? 'Today' : shortDate(due);
+  if (item.done) return { text: 'One-off', clay: false };
+  if (item.priority) return { text: `One-off · ${when}`, clay: true };
+  if (!item.tag) return { text: `One-off · ${when}`, clay: false };
+  return { text: 'One-off · ', emphasis: when, clay: false };
+}
+
+/** "Kitchen · Monthly", with no dates or emphasis (done rows, Coming Soon, the review panel). One-offs: "One-off". */
 export function plainMeta(task: Task, department: string): string {
+  if (isOneOff(task)) return 'One-off';
   return `${department} · ${cadenceShort(task)}`;
 }
 

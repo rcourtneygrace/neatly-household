@@ -86,7 +86,28 @@ export type TimingMode = 'specific' | 'every';
 export type DailyDays = 'weekdays' | 'weekends';
 export type TimingValue = number[] | SeasonName[] | number | DailyDays | null;
 
+/**
+ * regular: the repeating tasks the app has always had (rows without a kind are regular).
+ * deep: a monthly, seasonal or yearly task with a checklist inside; counts as one task.
+ * oneOff: happens once, on `date`, and never repeats. No department and no cadence of its own.
+ */
+export type TaskKind = 'regular' | 'deep' | 'oneOff';
+
+/** One line of a deep cleaning checklist. The id stays the same when the text is edited. */
+export interface ChecklistItem {
+  id: ID;
+  text: string;
+  /** The household day it was added: items added mid-cycle go to the bottom of that cycle */
+  addedOn?: ISODate | null;
+}
+
 export interface Task extends SyncFields {
+  /** Missing on older rows: regular */
+  kind?: TaskKind;
+  /** Deep cleaning only: the checklist, in the person's own order */
+  checklist?: ChecklistItem[];
+  /** One-off only: the local day it is for */
+  date?: ISODate | null;
   name: string;
   departmentId: ID;
   cadence: Cadence;
@@ -119,6 +140,10 @@ export interface Occurrence extends SyncFields {
   completedOn?: ISODate | null;
   /** Skip reason ("deferred" in code, "Skip" on screen); null when skipped without a reason */
   deferReason?: string | null;
+  /** Deep cleaning: checklist item ids checked in this cycle (saved on every tap) */
+  checked?: ID[];
+  /** Deep cleaning: the checklist order for this cycle, set once when the cycle starts */
+  order?: ID[];
 }
 
 export interface DayLog extends SyncFields {

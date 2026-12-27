@@ -3,6 +3,7 @@ import { NavBar } from './ui';
 import { TodayScreen } from './features/today/TodayScreen';
 import { PlanScreen } from './features/plan/PlanScreen';
 import { TaskFormScreen } from './features/plan/TaskFormScreen';
+import { OneOffFormScreen } from './features/plan/OneOffFormScreen';
 import { RoutineEditScreen } from './features/plan/RoutineEditScreen';
 import { PlanSettingsScreen } from './features/settings/PlanSettingsScreen';
 import { BusinessHoursScreen } from './features/settings/BusinessHoursScreen';
@@ -47,6 +48,8 @@ const router = createHashRouter([
   { path: '/records/:id/edit', element: <RecordFormScreen /> },
   { path: '/plan/tasks/new', element: <TaskFormScreen /> },
   { path: '/plan/tasks/:id', element: <TaskFormScreen /> },
+  { path: '/plan/one-offs/new', element: <OneOffFormScreen /> },
+  { path: '/plan/one-offs/:id', element: <OneOffFormScreen /> },
   { path: '/plan/routine/:type', element: <RoutineEditScreen /> },
   { path: '/analysis/monthly', element: <AdjustMonthlyScreen /> },
   { path: '/analysis/give/:taskId', element: <GiveADayScreen /> },

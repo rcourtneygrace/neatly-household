@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Icon } from '../../ui';
+import { isDeep, isOneOff } from '../../domain/kinds';
+import { DeepCleanTag } from '../../ui/DeepCleanTag';
 import type { Cadence, DayLog } from '../../data/types';
 import type { Day } from '../../domain/dates';
 import { offerRank, type TodayItem, type TodayView } from '../../domain/schedule';
 import { CADENCE_LABEL } from '../../domain/tasks';
 import { MetaLine, TagPill } from './rows';
+import './deep-task.css';
 
 const STEPS: Cadence[] = ['weekly', 'monthly', 'seasonal', 'yearly'];
 const PERIOD_WORD: Record<string, string> = { weekly: 'week', monthly: 'month', seasonal: 'season', yearly: 'year' };
@@ -50,6 +53,7 @@ export function BuildYourDay({
   edit,
   addMode = false,
   deptName,
+  deepDetails,
   onClose,
   onDone,
 }: {
@@ -60,28 +64,37 @@ export function BuildYourDay({
   /** A weekend set to set-day tasks only: "Add a task", with nothing checked ahead of time */
   addMode?: boolean;
   deptName: (id: string) => string;
+  /** Deep cleaning details line: "Kitchen · Last done in July" */
+  deepDetails?: (i: TodayItem) => string;
   /** applied = changes were saved (Edit my day applies on close) */
   onClose: (applied: boolean) => void;
   onDone: (picked: TodayItem[], dropped: TodayItem[]) => void;
 }) {
   // Taken once when the sheet opens, so rows don't move while choosing
   const [snap] = useState(() => {
+    // Top pick (build plan 3.7 B): one deep cleaning task in the whole flow, the one that has waited
+    // longest. Not one already done, not needed, or on today's list (those aren't offers).
+    const topPick = view.offers
+      .filter((i) => isDeep(i.task) && !i.priority)
+      .sort((a, b) => (b.waited ?? 0) - (a.waited ?? 0) || a.task.name.localeCompare(b.task.name))[0];
     const locked = view.inProgress.filter((i) => i.kind === 'locked');
     const currentPicks = view.inProgress.filter((i) => i.kind === 'picked' && !i.done);
     const pickedToday = currentPicks.filter((i) => !i.carriedPick);
     const steps = STEPS.map((c) => {
       const own = [...view.offers, ...pickedToday].filter((i) => i.task.cadence === c);
       const first = own.filter((i) => offerRank(i, T) < 2).sort((a, b) => offerRank(a, T) - offerRank(b, T));
+      // After Priority and Heads up, before everything else
+      const pick = own.filter((i) => i === topPick && offerRank(i, T) === 2);
       const rest = rankOthers(
-        own.filter((i) => offerRank(i, T) === 2),
+        own.filter((i) => offerRank(i, T) === 2 && i !== topPick),
         dayLogs,
         T,
       );
-      return { cadence: c, items: [...first, ...rest] };
+      return { cadence: c, items: [...first, ...pick, ...rest] };
     });
-    return { locked, currentPicks, carried: currentPicks.filter((i) => i.carriedPick), steps };
+    return { locked, currentPicks, carried: currentPicks.filter((i) => i.carriedPick), steps, topPickId: topPick?.task.id };
   });
-  const { locked, currentPicks, carried, steps } = snap;
+  const { locked, currentPicks, carried, steps, topPickId } = snap;
   const all = useMemo(() => [...steps.flatMap((s) => s.items), ...carried], [steps, carried]);
 
   const [picked, setPicked] = useState<Set<string>>(() =>
@@ -160,7 +173,7 @@ export function BuildYourDay({
 
   // "Your day": fixed for today (with a lock) and the picks so far, opened from the footer
   const lockedRows: { key: string; name: string; meta?: string }[] = [
-    ...locked.map((i) => ({ key: i.task.id, name: i.task.name, meta: deptName(i.task.departmentId) })),
+    ...locked.map((i) => ({ key: i.task.id, name: i.task.name, meta: isOneOff(i.task) ? 'One-off' : deptName(i.task.departmentId) })),
     ...(view.daily.length
       ? [{ key: 'daily', name: `${view.daily.length} daily ${view.daily.length === 1 ? 'task' : 'tasks'}`, meta: 'Every day' }]
       : []),
@@ -253,9 +266,23 @@ export function BuildYourDay({
                   </span>
                   <span className="row-text">
                     <span className="row-text__name">{i.task.name}</span>
-                    <MetaLine item={i} department={deptName(i.task.departmentId)} T={T} />
+                    {isDeep(i.task) ? (
+                      <span className="deep-row__meta">
+                        <DeepCleanTag />
+                        <span>{deepDetails ? deepDetails(i) : deptName(i.task.departmentId)}</span>
+                      </span>
+                    ) : (
+                      <MetaLine item={i} department={deptName(i.task.departmentId)} T={T} />
+                    )}
                   </span>
-                  <TagPill tag={i.kind === 'offer' ? i.tag : i.priority ? 'priority' : null} />
+                  {i.task.id === topPickId && !i.tag ? (
+                    <span className="tag tag--pick">
+                      <span className="tag__dot" aria-hidden />
+                      Top pick
+                    </span>
+                  ) : (
+                    <TagPill tag={i.kind === 'offer' ? i.tag : i.priority ? 'priority' : null} />
+                  )}
                 </button>
               );
             })}

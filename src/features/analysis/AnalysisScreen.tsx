@@ -29,6 +29,7 @@ import { FeelingText, Ring, SectionTitle, SuggestionNote } from './parts';
 import { suggestionKey, useDismissed } from './hooks';
 import '../settings/plan-settings.css';
 import './analysis.css';
+import { isDeep } from '../../domain/kinds';
 
 /** Analysis: home health (Figma 16:3183). */
 export function AnalysisScreen() {
@@ -61,11 +62,12 @@ function Analysis({ data, T }: { data: AnalysisData; T: Day }) {
   // Up to three tasks that keep slipping: clear patterns first
   const attention: Attention[] = [];
   for (const s of stats) {
+    if (isDeep(s.task)) continue; // deep cleaning shows "Could use some love" in its department instead
     const sug = suggestionFor(s);
     if (sug && !dismissed.isHidden(suggestionKey(sug))) attention.push({ stats: s, suggestion: sug, kind: sug.kind });
   }
   for (const s of stats) {
-    if (attention.some((a) => a.stats === s)) continue;
+    if (attention.some((a) => a.stats === s) || isDeep(s.task)) continue;
     const kind = slipOf(s);
     if ((kind === 'setAside' || kind === 'late') && !dismissed.isHidden(`${s.task.id}:slip`)) attention.push({ stats: s, kind });
   }

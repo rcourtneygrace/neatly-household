@@ -131,3 +131,12 @@
   background: var(--surface-white);
 }
 
+/* "Top pick" (Build Your Day): same size and place as Heads up; white, accent outline, dot and text */
+.tag--pick {
+  border-color: var(--brand-primary);
+  background: var(--surface-white);
+  color: var(--brand-primary);
+}
+.tag--pick .tag__dot {
+  background: var(--brand-primary);
+}

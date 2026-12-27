@@ -14,6 +14,9 @@ import {
   departmentStats,
   isWeather,
   mostCommon,
+  needsLove,
+  usuallySkipped,
+  deepLessOften,
   scoreOf,
   slipOf,
   recentTaskStats,
@@ -23,6 +26,11 @@ import {
 } from '../../domain/analysis';
 import { CADENCES, CADENCE_LABEL, scheduleLabel, taskCountLabel } from '../../domain/tasks';
 import { SectionTitle, SuggestionNote } from './parts';
+import { isDeep } from '../../domain/kinds';
+import { lastDone } from '../../domain/deep';
+import { DeepCleanTag } from '../../ui/DeepCleanTag';
+import { MONTHS } from '../../domain/tasks';
+import { fromDay } from '../../domain/dates';
 import './analysis.css';
 
 /** Analysis: department detail (Figma 16:3597). */
@@ -43,7 +51,13 @@ function Department({ data, id }: { data: AnalysisData; id: string }) {
     () => departmentStats(recentTaskStats(data), data.departments).find((d) => d.department.id === id)!,
     [data, id],
   );
+  // Deep cleaning has its own quiet signals instead of the usual slips
+  const loves = dept.tasks.filter((s) => needsLove(s) > 0);
+  const skipNotes = dept.tasks
+    .map((s) => ({ s, item: usuallySkipped(s) }))
+    .filter((x): x is { s: TaskStats; item: string } => !!x.item && !loves.includes(x.s));
   const slipping = dept.tasks
+    .filter((s) => !isDeep(s.task))
     .map((s) => ({ s, kind: slipOf(s) }))
     .filter((x): x is { s: TaskStats; kind: SlipKind } => !!x.kind)
     .sort((a, b) => order(a.kind) - order(b.kind));
@@ -113,13 +127,19 @@ function Department({ data, id }: { data: AnalysisData; id: string }) {
           </>
         )}
 
-        {slipping.length > 0 && (
+        {slipping.length + loves.length + skipNotes.length > 0 && (
           <>
             <SectionTitle
               title={`Fine-tuning ${dept.department.name}`}
               subtitle="Tasks that keep slipping, and ways to make them fit"
             />
             <div className="slip-list">
+              {loves.map((s) => (
+                <LoveCard key={s.task.id} s={s} department={dept.department.name} data={data} />
+              ))}
+              {skipNotes.map(({ s, item }) => (
+                <SkipNote key={s.task.id} s={s} item={item} department={dept.department.name} />
+              ))}
               {slipping.slice(0, 3).map(({ s, kind }) => (
                 <SlipCard key={s.task.id} s={s} kind={kind} />
               ))}
@@ -274,4 +294,81 @@ function SlipCard({ s, kind }: { s: TaskStats; kind: SlipKind }) {
 
 function unitOf(s: TaskStats) {
   return { daily: 'days', weekly: 'weeks', monthly: 'months', seasonal: 'seasons', yearly: 'years' }[s.task.cadence];
+}
+
+/**
+ * "Could use some love" (Figma 76:947): a deep cleaning task whose last cycles ended unfinished.
+ * The same card and buttons as the other suggestions; Change how often offers only Monthly,
+ * Seasonal and Yearly.
+ */
+function LoveCard({ s, department, data }: { s: TaskStats; department: string; data: AnalysisData }) {
+  const navigate = useNavigate();
+  const less = deepLessOften(s.task.cadence);
+  const last = lastDone(data.occurrences.filter((o) => o.taskId === s.task.id));
+  const item = usuallySkipped(s);
+  return (
+    <section className="slip-card">
+      <div className="slip-card__head">
+        <h3>{s.task.name}</h3>
+        <span className="slip-card__chip">Could use some love</span>
+      </div>
+      <p className="slip-card__cadence slip-card__cadence--deep">
+        <DeepCleanTag />
+        <span>
+          {department} · {CADENCE_LABEL[s.task.cadence]}
+        </span>
+      </p>
+      <p className="slip-card__detail">
+        {last ? `It was last done in ${MONTHS[fromDay(last).getMonth()]}.` : 'It hasn’t had its turn yet.'}
+      </p>
+      <SuggestionNote>
+        {less
+          ? `Once a ${less === 'seasonal' ? 'season' : 'year'} might fit better, with more room to get to it.`
+          : 'A day set aside for it could help it find its time.'}
+      </SuggestionNote>
+      {item && <p className="slip-card__detail">{skipText(item, s.task.cadence)}</p>}
+      <div className="slip-card__actions">
+        <button type="button" className="save-button slip-card__btn" onClick={() => navigate(`/analysis/give/${s.task.id}`)}>
+          Give it a day
+        </button>
+        <button
+          type="button"
+          className="slip-card__secondary"
+          onClick={() => navigate(less ? `/plan/tasks/${s.task.id}?suggest=${less}&why=love` : `/plan/tasks/${s.task.id}`)}
+        >
+          Change how often
+        </button>
+      </div>
+    </section>
+  );
+}
+
+/** A checklist item left undone cycle after cycle: a gentle note with Edit task. */
+function SkipNote({ s, item, department }: { s: TaskStats; item: string; department: string }) {
+  const navigate = useNavigate();
+  return (
+    <section className="slip-card slip-card--quiet">
+      <div className="slip-card__head">
+        <h3>{s.task.name}</h3>
+      </div>
+      <p className="slip-card__cadence slip-card__cadence--deep">
+        <DeepCleanTag />
+        <span>
+          {department} · {CADENCE_LABEL[s.task.cadence]}
+        </span>
+      </p>
+      <SuggestionNote>{skipText(item, s.task.cadence)}</SuggestionNote>
+      <div className="slip-card__actions">
+        <button type="button" className="slip-card__secondary" onClick={() => navigate(`/plan/tasks/${s.task.id}`)}>
+          Edit task
+        </button>
+      </div>
+    </section>
+  );
+}
+
+/** "You usually skip Vacuum the coils. Want to make it a seasonal task?" */
+function skipText(item: string, cadence: TaskStats['task']['cadence']): string {
+  const next = deepLessOften(cadence);
+  return next ? `You usually skip ${item}. Want to make it a ${cadenceWord(next)} task?` : `You usually skip ${item}. Want to take it off the checklist?`;
 }

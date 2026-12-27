@@ -30,6 +30,9 @@ import {
   timingIsComplete,
   type Timing,
 } from '../../domain/tasks';
+import { isDeep, RULES } from '../../domain/kinds';
+import { deepPreviewText } from '../../domain/deep';
+import { ChecklistEditor, type DraftItem } from './ChecklistEditor';
 import '../records/record-form.css';
 import './task-form.css';
 
@@ -68,6 +71,12 @@ function TaskForm({ existing, departments, household }: { existing?: Task; depar
         ? { cadence: existing.cadence, timingMode: existing.timingMode, timingValue: existing.timingValue }
         : defaultTiming(initialCadence, 'specific', today, seasons),
   );
+  const [kind, setKind] = useState<'regular' | 'deep'>(
+    existing ? (isDeep(existing) ? 'deep' : 'regular') : params.get('type') === 'deep' ? 'deep' : 'regular',
+  );
+  const deep = kind === 'deep';
+  const [items, setItems] = useState<DraftItem[]>(() => (existing?.checklist ?? []).map((i) => ({ ...i })));
+  const [confirmRegular, setConfirmRegular] = useState(false);
   const [notes, setNotes] = useState(existing?.notes ?? '');
   const [paused, setPaused] = useState(existing?.paused ?? false);
   const [error, setError] = useState<string>();
@@ -75,7 +84,24 @@ function TaskForm({ existing, departments, household }: { existing?: Task; depar
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const choices = timingChoices(timing.cadence);
-  const info = timing.timingMode === 'every' ? everyInfo(timing.cadence) : null;
+  const info = timing.timingMode === 'every' && !deep ? everyInfo(timing.cadence) : null;
+  const cadences = deep ? CADENCES.filter((c) => RULES.deepCadences.includes(c)) : CADENCES;
+
+  // Deep cleaning is monthly, seasonal or yearly: Daily and Weekly are hidden, and Monthly is picked to start
+  const toDeep = () => {
+    setKind('deep');
+    if (!RULES.deepCadences.includes(timing.cadence)) setTiming(defaultTiming('monthly', 'every', today, seasons));
+  };
+  const toRegular = () => {
+    setKind('regular');
+    setItems([]);
+  };
+  const changeKind = (k: 'regular' | 'deep') => {
+    if (k === kind) return;
+    if (k === 'deep') toDeep();
+    else if (items.some((i) => i.text.trim())) setConfirmRegular(true);
+    else toRegular();
+  };
   const specific = timing.timingMode === 'specific' && timing.cadence !== 'daily';
 
   const changeCadence = (cadence: Cadence) => {
@@ -98,9 +124,13 @@ function TaskForm({ existing, departments, household }: { existing?: Task; depar
       setError('Pick when this task happens.');
       return;
     }
+    if (deep && items.filter((i) => i.text.trim()).length < RULES.minChecklistItems) {
+      setError('Add at least one checklist item.');
+      return;
+    }
     setSaving(true);
     try {
-      await saveTask({ name, departmentId, notes, paused, ...timing }, existing?.id);
+      await saveTask({ name, departmentId, notes, paused, ...timing, kind, checklist: deep ? items : [] }, existing?.id);
       goBack(navigate, '/plan');
     } catch {
       setError('Something went wrong saving. Please try again.');
@@ -132,13 +162,27 @@ function TaskForm({ existing, departments, household }: { existing?: Task; depar
               <span className="suggested-change__to">{CADENCE_LABEL[suggest]}</span>
             </p>
             <p className="suggested-change__why">
-              {why === 'setAside' ? 'It was often set aside this season.' : 'It was often running late this season.'} A{' '}
+              {why === 'setAside'
+                ? 'It was often set aside this season.'
+                : why === 'love'
+                  ? 'It has been waiting a while lately.'
+                  : 'It was often running late this season.'} A{' '}
               {CADENCE_LABEL[suggest].toLowerCase()} rhythm gives it more room and eases your{' '}
               {{ daily: 'day', weekly: 'week', monthly: 'month', seasonal: 'season', yearly: 'year' }[existing.cadence]}. Your
               history stays as it is.
             </p>
           </div>
         )}
+
+        <ChoiceGroup<'regular' | 'deep'>
+          label="Type of task"
+          value={kind}
+          choices={[
+            { value: 'regular', label: 'Regular' },
+            { value: 'deep', label: 'Deep cleaning' },
+          ]}
+          onChange={changeKind}
+        />
 
         <label className="field">
           <span className="field__label">Task name</span>
@@ -171,7 +215,7 @@ function TaskForm({ existing, departments, household }: { existing?: Task; depar
         <ChoiceGroup
           label="Cadence"
           value={timing.cadence}
-          choices={CADENCES.map((c) => ({ value: c, label: CADENCE_LABEL[c] }))}
+          choices={cadences.map((c) => ({ value: c, label: CADENCE_LABEL[c] }))}
           onChange={changeCadence}
         />
 
@@ -248,6 +292,8 @@ function TaskForm({ existing, departments, household }: { existing?: Task; depar
           </div>
         )}
 
+        {deep && <ChecklistEditor items={items} onChange={setItems} />}
+
         <label className="field">
           <span className="field__label">Notes (optional)</span>
           <textarea
@@ -261,8 +307,10 @@ function TaskForm({ existing, departments, household }: { existing?: Task; depar
 
         <div className="show-up" aria-live="polite">
           <p className="show-up__title">How this will show up</p>
-          <p className="show-up__text">{previewText(timing, workDaysOf(household.businessHours), household.weekStart)}</p>
-          {specific && timing.cadence === 'monthly' && (
+          <p className="show-up__text">
+            {deep ? deepPreviewText(timing) : previewText(timing, workDaysOf(household.businessHours), household.weekStart)}
+          </p>
+          {specific && timing.cadence === 'monthly' && !deep && (
             <dl className="runway">
               {MONTHLY_RUNWAY.map((r) => (
                 <div key={r.when} className="runway__row">
@@ -314,6 +362,22 @@ function TaskForm({ existing, departments, household }: { existing?: Task; depar
         </div>
       </form>
 
+      <ActionSheet
+        open={confirmRegular}
+        title="Make it a regular task?"
+        message={`Its checklist (${items.filter((i) => i.text.trim()).length} items) will be removed.`}
+        onClose={() => setConfirmRegular(false)}
+        actions={[
+          {
+            label: 'Remove checklist',
+            tone: 'clay',
+            onSelect: () => {
+              toRegular();
+              setConfirmRegular(false);
+            },
+          },
+        ]}
+      />
       <ActionSheet
         open={confirmDelete}
         title={`Delete “${existing?.name}”?`}

@@ -1,0 +1,142 @@
+/* ---------- Deep cleaning on Today (Figma 67:165) ---------- */
+/* White card, 1px accent outline, radius 10, padding 12 / 13, gap 12 */
+.deep-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 6px 0;
+  padding: 12px 13px;
+  border: 1px solid var(--brand-primary);
+  border-radius: 10px;
+  background: var(--surface-white);
+}
+.deep-row.is-done {
+  border-color: var(--border-default);
+}
+.deep-row + .task-check,
+.task-check + .deep-row,
+.deep-row + .add-one-off {
+  border-top: none;
+}
+.deep-row__open {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  justify-content: center;
+  text-align: left;
+}
+.deep-row__open:disabled {
+  cursor: default;
+}
+.deep-row__name {
+  font-size: var(--fs-body-14);
+  font-weight: 600;
+  color: var(--text-ink);
+}
+.deep-row__name.is-done {
+  font-weight: 400;
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+.deep-row__meta,
+.deep-sheet__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.deep-row__arrow {
+  display: flex;
+  color: var(--brand-primary);
+}
+
+/* ---------- The pop-up (Figma 69:481) ---------- */
+.deep-sheet__meta {
+  padding-top: 6px;
+}
+.deep-sheet__notes {
+  padding-top: 12px;
+  font-size: var(--fs-body-14);
+  line-height: 1.45;
+  color: var(--text-ink);
+  white-space: pre-line;
+}
+.deep-checklist {
+  margin: 16px 0 0;
+  padding: 0 14px;
+  list-style: none;
+  border: 1px solid var(--border-default);
+  border-radius: 14px;
+  background: var(--surface-card);
+}
+.deep-checklist li + li {
+  border-top: 1px solid var(--border-default);
+}
+/* 44 tall, 20px square checkbox with radius 6 (tasks are round, items are square) */
+.deep-checklist__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+  font-size: var(--fs-body-14);
+  color: var(--text-ink);
+}
+.deep-checklist__box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border: 1.5px solid var(--border-input);
+  border-radius: 6px;
+  background: var(--surface-white);
+  color: var(--surface-white);
+}
+.deep-checklist__item.is-checked .deep-checklist__box {
+  border-color: var(--brand-primary);
+  background: var(--brand-primary);
+}
+.deep-checklist__item.is-checked .deep-checklist__text {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+.deep-checklist__item:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.deep-sheet__done {
+  min-height: 52px;
+  margin-top: 16px;
+  border-radius: 12px;
+  background: var(--brand-primary);
+  color: var(--surface-white);
+  font-size: var(--fs-body-16);
+}
+.deep-sheet__options {
+  display: flex;
+  flex-direction: column;
+  margin-top: 12px;
+}
+.deep-sheet__options button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  font-size: var(--fs-body-14);
+  color: var(--text-ink);
+}
+.deep-sheet__options button + button {
+  border-top: 1px solid var(--border-default);
+}
+.deep-sheet__options .icon {
+  color: var(--text-muted);
+}

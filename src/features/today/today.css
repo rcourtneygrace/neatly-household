@@ -768,3 +768,54 @@
 }
 
 /* "Take today off", under the Opening card */
+
+/* "Add a one-off": a quiet last line in In Progress; the plus sits where the circles do */
+.add-one-off {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 14px;
+  border-top: 1px solid var(--border-default);
+  font-size: var(--fs-body-14);
+  color: var(--text-muted);
+  text-decoration: none;
+}
+.today-card__empty + .add-one-off,
+.add-one-off:first-child {
+  border-top: none;
+}
+.add-one-off__plus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  flex-shrink: 0;
+  color: var(--brand-primary);
+}
+.add-one-off:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Task lists: a slim card edge; rows and cards each add 14px, so every circle shares one line */
+.today-card--tasks {
+  padding: 8px 6px;
+}
+/* Alignment rule: plain rows get 14px sides, matching the cards' border and padding */
+.today-card--tasks .task-check {
+  padding: 0 14px;
+}
+.today-card--tasks .task-check.is-priority {
+  padding: 0 13px;
+}
+.today-card--tasks .today-card__empty,
+.today-card--tasks .today-card__more {
+  padding-left: 14px;
+  padding-right: 14px;
+}
+.today-card--tasks .task-check.is-priority {
+  margin-left: 0;
+  margin-right: 0;
+}

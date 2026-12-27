@@ -2,16 +2,120 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Icon, PageHeader, PrimaryButton } from '../../ui';
 import { ShowDropdown } from '../../ui/ShowDropdown';
-import { useDepartments, useRoutines, useTasks } from '../../data/tasks';
+import { removeOneOff, restoreOneOff, useDepartments, useOneOffs, useRoutines, useTasks } from '../../data/tasks';
+import { useHouseholdDay } from '../../data/day';
+import { useNow } from '../../ui/useNow';
+import { UndoToast } from '../../ui/UndoToast';
+import { toDay } from '../../domain/dates';
+import { isDeep } from '../../domain/kinds';
+import { DeepCleanTag } from '../../ui/DeepCleanTag';
+import { oneOffWhen } from '../../domain/oneOffs';
 import { loadSuggestedTasks } from '../../data/suggestedTasks';
 import type { Cadence, Task } from '../../data/types';
 import { CADENCES, CADENCE_LABEL, scheduleLabel, sortTasks, stepCountLabel, taskCountLabel } from '../../domain/tasks';
 import './plan.css';
 
 type Filter = 'all' | Cadence;
+type Side = 'repeating' | 'oneOff';
 
-/** Plan overview (Figma 16:2341, Weekly filter 16:2861). */
+/**
+ * Plan overview (Figma 16:2341, Weekly filter 16:2861), with a Repeating | One-off toggle under the
+ * title (Figma 68:382, 74:178). Repeating is Plan as it always was; One-off lists every one-off
+ * that isn't done, soonest first.
+ */
 export function PlanScreen() {
+  const [params, setParams] = useSearchParams();
+  const side: Side = params.get('side') === 'one-off' ? 'oneOff' : 'repeating';
+  const setSide = (s: Side) => setParams(s === 'oneOff' ? { side: 'one-off' } : {}, { replace: true });
+  return (
+    <main className="screen plan-screen">
+      <PageHeader title="Plan" />
+      <div className="screen__body">
+        <SideToggle side={side} onChange={setSide} />
+      </div>
+      {side === 'oneOff' ? <OneOffSide /> : <RepeatingSide />}
+    </main>
+  );
+}
+
+function SideToggle({ side, onChange }: { side: Side; onChange: (s: Side) => void }) {
+  const choices: { value: Side; label: string }[] = [
+    { value: 'repeating', label: 'Repeating' },
+    { value: 'oneOff', label: 'One-off' },
+  ];
+  return (
+    <div className="side-toggle" role="group" aria-label="Which tasks">
+      {choices.map((c) => (
+        <button
+          key={c.value}
+          type="button"
+          aria-pressed={side === c.value}
+          className={side === c.value ? 'side-toggle__option is-selected' : 'side-toggle__option'}
+          onClick={() => onChange(c.value)}
+        >
+          {c.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function OneOffSide() {
+  const oneOffs = useOneOffs();
+  const navigate = useNavigate();
+  const now = useNow();
+  const T = useHouseholdDay(now) ?? toDay(now);
+  const [toast, setToast] = useState<{ id: string; name: string } | null>(null);
+  if (!oneOffs) return null;
+  const remove = async (id: string, name: string) => {
+    await removeOneOff(id);
+    setToast({ id, name });
+  };
+  return (
+    <>
+      <div className="screen__body plan-list">
+        {oneOffs.length > 0 ? (
+          <section className="plan-group" aria-labelledby="one-offs-heading">
+            <div className="plan-group__header">
+              <h2 id="one-offs-heading">Soonest first</h2>
+              <span>{taskCountLabel(oneOffs.length)}</span>
+            </div>
+            <ul className="plan-group__rows">
+              {oneOffs.map((t) => (
+                <li key={t.id} className="one-off-row">
+                  <Link to={`/plan/one-offs/${t.id}`} className="one-off-row__main">
+                    <span className="task-row__name">{t.name}</span>
+                    <span className="one-off-row__when">{oneOffWhen(t.date!, T)}</span>
+                  </Link>
+                  <button type="button" className="one-off-row__trash" aria-label={`Remove ${t.name}`} onClick={() => remove(t.id, t.name)}>
+                    <Icon name="trash" size={20} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : (
+          <p className="plan-empty">No one-offs right now. Add one for anything that happens just once.</p>
+        )}
+      </div>
+      {toast && (
+        <UndoToast
+          aboveButton
+          text={`${toast.name} is off your list`}
+          onUndo={() => restoreOneOff(toast.id)}
+          onDone={() => setToast(null)}
+        />
+      )}
+      <div className="records-add">
+        <PrimaryButton icon="plus" onClick={() => navigate('/plan/one-offs/new')}>
+          Add a one-off
+        </PrimaryButton>
+      </div>
+    </>
+  );
+}
+
+function RepeatingSide() {
   const tasks = useTasks();
   const departments = useDepartments();
   const routines = useRoutines();
@@ -38,12 +142,10 @@ export function PlanScreen() {
 
   const deptName = (id: string) => departments?.find((d) => d.id === id)?.name ?? '';
 
-  if (!tasks || !departments) return <main className="screen" />;
+  if (!tasks || !departments) return null;
 
   return (
-    <main className="screen plan-screen">
-      <PageHeader title="Plan" />
-
+    <>
       <div className="screen__body plan-routines">
         <RoutineCard type="opening" steps={routines?.opening?.steps.length ?? 0} />
         <RoutineCard type="closing" steps={routines?.closing?.steps.length ?? 0} />
@@ -110,7 +212,7 @@ export function PlanScreen() {
           Add task
         </PrimaryButton>
       </div>
-    </main>
+    </>
   );
 }
 
@@ -139,6 +241,7 @@ function TaskRow({ task, department }: { task: Task; department: string }) {
         <span className="task-row__name">{task.name}</span>
         <span className="task-row__meta">
           <span className="task-row__dept">{department}</span>
+          {isDeep(task) && <DeepCleanTag />}
           <span>{scheduleLabel(task)}</span>
           {task.paused && <span className="task-row__paused">Paused</span>}
         </span>
@@ -149,3 +252,4 @@ function TaskRow({ task, department }: { task: Task; department: string }) {
     </Link>
   );
 }
+

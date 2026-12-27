@@ -4,10 +4,14 @@ import type { DayLog, Department, Household, Occurrence, RoutineTemplate, Task, 
 import { addDays, type Day } from '../domain/dates';
 import type { Instance, TodayItem, VacationSpan } from '../domain/schedule';
 import { offDaySpans, yearlyHolidays } from '../domain/holidays';
+import { isOneOff, isRepeating } from '../domain/kinds';
 
 export interface TodayData {
   household: Household;
+  /** Repeating tasks (regular and deep cleaning) */
   tasks: Task[];
+  /** One-off tasks still on the list */
+  oneOffs: Task[];
   departments: Department[];
   occurrences: Occurrence[];
   dayLogs: DayLog[];
@@ -40,7 +44,8 @@ export function useTodayData(today: Day): TodayData | undefined {
         holidays: yearlyHolidays(household),
         workdays: new Set(dayLogs.filter((l) => l.workday).map((l) => l.date)),
       }),
-      tasks: tasks.filter((t) => !t.deletedAt && !t.archived),
+      tasks: tasks.filter((t) => !t.deletedAt && !t.archived && isRepeating(t)),
+      oneOffs: tasks.filter((t) => !t.deletedAt && isOneOff(t)),
       departments,
       occurrences: occurrences.filter((o) => !o.deletedAt),
       dayLogs,
@@ -81,6 +86,36 @@ export async function setDone(item: TodayItem, done: boolean, day: Day): Promise
       await upsert(item.task.id, item.carriedFrom, { status: done ? 'carriedOver' : 'open' });
     }
   });
+}
+
+/**
+ * Deep cleaning: tick or untick one checklist item, saved on every tap (build plan 3.3). The
+ * cycle's order is stored the first time anything is ticked, so it never moves mid-cycle.
+ * Ticking the last unticked item completes the big task. Returns true when it did.
+ */
+export async function setItemChecked(
+  item: TodayItem,
+  itemId: string,
+  checked: boolean,
+  order: string[],
+  day: Day,
+): Promise<boolean> {
+  let finished = false;
+  await db.transaction('rw', db.occurrences, async () => {
+    const existing = await db.occurrences.where('[taskId+periodStart]').equals([item.task.id, item.inst.key]).first();
+    const before = new Set(existing?.checked ?? []);
+    if (checked) before.add(itemId);
+    else before.delete(itemId);
+    const ids = new Set((item.task.checklist ?? []).map((i) => i.id));
+    const now = [...before].filter((id) => ids.has(id));
+    finished = checked && ids.size > 0 && now.length === ids.size && existing?.status !== 'done';
+    await upsert(item.task.id, item.inst, {
+      checked: now,
+      ...(existing?.order?.length ? {} : { order }),
+      ...(finished ? { status: 'done' as const, completedAt: nowISO(), completedOn: day } : {}),
+    });
+  });
+  return finished;
 }
 
 /**

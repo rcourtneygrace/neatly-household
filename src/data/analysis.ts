@@ -6,9 +6,12 @@ import { addDays, type Day } from '../domain/dates';
 import { buildToday, instancesAround, type Instance, type PlanCalendar } from '../domain/schedule';
 import type { AnalysisInput } from '../domain/analysis';
 import { offDaySpans, yearlyHolidays } from '../domain/holidays';
+import { isRepeating } from '../domain/kinds';
 
 /** Tasks, occurrences and day logs from the last ~13 months, kept live. */
 export interface AnalysisData extends AnalysisInput {
+  /** One-off tasks still on the list (never part of the numbers; here for "Push to a later date") */
+  oneOffs: Task[];
   departments: Department[];
   household: Household;
 }
@@ -30,7 +33,8 @@ export function useAnalysisData(today: Day): AnalysisData | undefined {
       today,
       household,
       cal: household,
-      tasks: tasks.filter((t) => !t.deletedAt && !t.archived),
+      tasks: tasks.filter((t) => !t.deletedAt && !t.archived && isRepeating(t)),
+      oneOffs: tasks.filter((t) => !t.deletedAt && !isRepeating(t)),
       departments,
       occurrences: occurrences.filter((o) => !o.deletedAt),
       dayLogs,

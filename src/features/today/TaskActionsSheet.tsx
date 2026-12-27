@@ -4,6 +4,7 @@ import { SKIP_REASONS } from '../../data/today';
 import type { Cadence } from '../../data/types';
 import type { TodayItem } from '../../domain/schedule';
 import { plainMeta } from '../../domain/schedule';
+import { isOneOff } from '../../domain/kinds';
 import './task-sheet.css';
 
 const SKIP_LABEL: Record<Cadence, string> = {
@@ -17,6 +18,7 @@ const SKIP_LABEL: Record<Cadence, string> = {
 /**
  * Task actions (Build Your Day doc): opens when a task row is tapped anywhere but its checkbox.
  * Name, notes, then Push to a later date, Skip <cycle>, Edit task, and Cancel.
+ * One-offs: "No longer needed" in place of Skip; it removes the task for good, no reason asked.
  */
 export function TaskActionsSheet({
   item,
@@ -25,6 +27,7 @@ export function TaskActionsSheet({
   onPush,
   onSkip,
   onEdit,
+  onRemove,
 }: {
   item: TodayItem | null;
   department: string;
@@ -32,6 +35,8 @@ export function TaskActionsSheet({
   onPush: (i: TodayItem) => void;
   onSkip: (i: TodayItem) => void;
   onEdit: (i: TodayItem) => void;
+  /** One-offs: No longer needed */
+  onRemove?: (i: TodayItem) => void;
 }) {
   const [more, setMore] = useState(false);
   useEffect(() => setMore(false), [item?.task.id]);
@@ -62,9 +67,15 @@ export function TaskActionsSheet({
             <button type="button" className="task-sheet__action" onClick={run(onPush)}>
               Push to a later date
             </button>
-            <button type="button" className="task-sheet__action" onClick={run(onSkip)}>
-              {SKIP_LABEL[item.task.cadence]}
-            </button>
+            {isOneOff(item.task) ? (
+              <button type="button" className="task-sheet__action" onClick={run(onRemove ?? onClose)}>
+                No longer needed
+              </button>
+            ) : (
+              <button type="button" className="task-sheet__action" onClick={run(onSkip)}>
+                {SKIP_LABEL[item.task.cadence]}
+              </button>
+            )}
             <button type="button" className="task-sheet__action" onClick={run(onEdit)}>
               Edit task
             </button>

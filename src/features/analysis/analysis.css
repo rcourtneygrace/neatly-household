@@ -848,3 +848,9 @@
   color: var(--brand-navy);
   text-decoration: none;
 }
+.slip-card__cadence--deep {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
