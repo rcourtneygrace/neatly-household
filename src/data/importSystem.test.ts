@@ -36,3 +36,19 @@ it('adds nothing when something goes wrong', async () => {
   await expect(importSystem(rows, { opening: ['Step'], closing: [] })).rejects.toThrow();
   expect(await db.tasks.count()).toBe(0);
 });
+
+it('adds deep cleaning tasks with their checklist and one-offs with their day', async () => {
+  const rows = reviewTasks(
+    parseSystem('# Deep clean the fridge\nType: Deep cleaning\nArea: Kitchen\nWhen: Seasonal\nChecklist:\n- Shelves\n- Coils\n# Donations\nType: One-off\nDate: 2099-01-15', DEPARTMENTS).tasks,
+    DEPARTMENTS,
+    [],
+  );
+  await importSystem(rows, { opening: [], closing: [] });
+  const all = await db.tasks.toArray();
+  const deep = all.find((t) => t.name === 'Deep clean the fridge');
+  expect(deep).toMatchObject({ kind: 'deep', cadence: 'seasonal', paused: false });
+  expect(deep?.checklist?.map((i) => i.text)).toEqual(['Shelves', 'Coils']);
+  expect(new Set(deep?.checklist?.map((i) => i.id)).size).toBe(2);
+  const oneOff = all.find((t) => t.name === 'Donations');
+  expect(oneOff).toMatchObject({ kind: 'oneOff', date: '2099-01-15', departmentId: '', paused: true });
+});

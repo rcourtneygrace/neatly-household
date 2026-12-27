@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { newSteps, parseSystem, parseWhen, reviewTasks, systemPrompt } from './importSystem';
+import { kindFromText, newSteps, parseDate, parseSystem, parseWhen, reviewTasks, rowDetail, systemPrompt } from './importSystem';
 import { scheduleLabel } from './tasks';
 
 const AREAS = ['Kitchen', 'Entry & Mudroom', 'Whole House'];
@@ -111,4 +111,102 @@ it('the prompt’s own example can be imported', () => {
   const p = parseSystem(systemPrompt(AREAS), AREAS);
   expect(p.opening).toHaveLength(2);
   expect(p.tasks[0].name).toBe('Task name');
+});
+
+describe('deep cleaning and one-off tasks', () => {
+  const T = '2026-12-27';
+  const paste = `# Deep clean the fridge
+Type: Deep cleaning
+Area: Kitchen
+When: Monthly
+Checklist:
+- Wipe the shelves
+- [ ] Vacuum the coils
+* **Toss old sauces**
+Notes: Unplug it first.
+
+# Drop off the donations
+Type: One-off
+Date: January 15, 2027
+
+# Sweep
+Area: Kitchen
+When: Weekly`;
+
+  it('reads the type, checklist and date', () => {
+    const p = parseSystem(paste, AREAS);
+    expect(p.tasks[0]).toMatchObject({
+      type: 'Deep cleaning',
+      checklist: ['Wipe the shelves', 'Vacuum the coils', 'Toss old sauces'],
+      notes: 'Unplug it first.',
+      when: 'Monthly',
+    });
+    expect(p.tasks[1]).toMatchObject({ type: 'One-off', date: 'January 15, 2027' });
+    expect(p.tasks[2].checklist).toBeUndefined();
+  });
+
+  it('turns them into deep, one-off and regular rows', () => {
+    const rows = reviewTasks(parseSystem(paste, AREAS).tasks, AREAS, [], T);
+    expect(rows.map((r) => [r.kind, r.area, r.date, r.checklist.length, r.flags])).toEqual([
+      ['deep', 'Kitchen', null, 3, []],
+      ['oneOff', '', '2027-01-15', 0, []],
+      ['regular', 'Kitchen', null, 0, []],
+    ]);
+    expect(rowDetail(rows[0], T, scheduleLabel)).toBe('Kitchen · Deep cleaning · Once every month · 3 items');
+    expect(rowDetail(rows[1], T, scheduleLabel)).toBe('One-off · Friday, January 15');
+  });
+
+  it('keeps deep cleaning monthly or less often, and needs a checklist', () => {
+    const rows = reviewTasks(
+      parseSystem('# A\nType: Deep\nArea: Kitchen\nWhen: Weekly\nChecklist: One; Two\n# B\nType: Deep cleaning\nArea: Kitchen\nWhen: Yearly', AREAS).tasks,
+      AREAS,
+      [],
+      T,
+    );
+    expect(rows[0]).toMatchObject({ kind: 'deep', checklist: ['One', 'Two'], timing: { cadence: 'monthly' } });
+    expect(rows[0].flags).toHaveLength(1);
+    expect(rows[1]).toMatchObject({ kind: 'regular', timing: { cadence: 'yearly' } });
+    expect(rows[1].flags).toEqual(['No checklist given, so it is a regular task']);
+  });
+
+  it('guesses the kind from a checklist or a date alone', () => {
+    expect(kindFromText({ checklist: ['x'] })).toBe('deep');
+    expect(kindFromText({ date: 'Jan 3' })).toBe('oneOff');
+    expect(kindFromText({ type: 'One time' })).toBe('oneOff');
+    expect(kindFromText({ type: 'Regular' })).toBe('regular');
+  });
+
+  it.each([
+    ['2027-03-04', '2027-03-04'],
+    ['March 4', '2027-03-04'],
+    ['Dec 30', '2026-12-30'],
+    ['January 2nd', '2027-01-02'],
+    ['1/15/2027', '2027-01-15'],
+    ['Today', T],
+    ['tomorrow', '2026-12-28'],
+    ['February 30', null],
+    ['someday', null],
+  ])('parseDate "%s"', (text, day) => {
+    expect(parseDate(text, T)).toBe(day);
+  });
+
+  it('sets a one-off with no day, or a past day, for today and says so', () => {
+    const rows = reviewTasks(
+      parseSystem('# A\nType: One-off\n# B\nType: One-off\nDate: 2026-11-01\n# C\nType: One-off\nWhen: Tomorrow', AREAS).tasks,
+      AREAS,
+      [{ name: 'c', area: '' }],
+      T,
+    );
+    expect(rows.map((r) => [r.date, r.flags.length, r.duplicate])).toEqual([
+      [T, 1, false],
+      [T, 1, false],
+      ['2026-12-28', 0, true],
+    ]);
+  });
+
+  it('the prompt’s examples come through as all three kinds', () => {
+    const rows = reviewTasks(parseSystem(systemPrompt(AREAS), AREAS).tasks, AREAS, [], T);
+    expect(rows.map((r) => r.kind)).toEqual(['regular', 'deep', 'oneOff']);
+    expect(rows.every((r) => r.flags.length === 0)).toBe(true);
+  });
 });

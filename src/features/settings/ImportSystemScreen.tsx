@@ -3,8 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { Icon, PrimaryButton } from '../../ui';
 import { goBack } from '../../ui/goBack';
 import { importSystem } from '../../data/importSystem';
-import { useDepartments, useRoutines, useTasks } from '../../data/tasks';
-import { MAX_IMPORT, newSteps, parseSystem, reviewTasks, systemPrompt } from '../../domain/importSystem';
+import { useDepartments, useOneOffs, useRoutines, useTasks } from '../../data/tasks';
+import { useHouseholdDay } from '../../data/day';
+import { toDay } from '../../domain/dates';
+import { useNow } from '../../ui/useNow';
+import { MAX_IMPORT, newSteps, parseSystem, reviewTasks, rowDetail, systemPrompt } from '../../domain/importSystem';
 import { scheduleLabel, stepCountLabel, taskCountLabel } from '../../domain/tasks';
 import '../records/record-form.css';
 import '../plan/plan.css';
@@ -23,6 +26,9 @@ export function ImportSystemScreen() {
   const navigate = useNavigate();
   const departments = useDepartments();
   const tasks = useTasks();
+  const oneOffs = useOneOffs();
+  const now = useNow();
+  const today = useHouseholdDay(now) ?? toDay(now);
   const routines = useRoutines();
   const [step, setStep] = useState<'paste' | 'check' | 'done'>('paste');
   const [text, setText] = useState('');
@@ -37,10 +43,14 @@ export function ImportSystemScreen() {
   const parsed = useMemo(() => parseSystem(text, areas), [text, areas]);
   const rows = useMemo(() => {
     const areaOf = new Map((departments ?? []).map((d) => [d.id, d.name]));
-    return reviewTasks(parsed.tasks, areas, (tasks ?? []).map((t) => ({ name: t.name, area: areaOf.get(t.departmentId) ?? '' })));
-  }, [parsed, areas, departments, tasks]);
+    const existing = [
+      ...(tasks ?? []).map((t) => ({ name: t.name, area: areaOf.get(t.departmentId) ?? '' })),
+      ...(oneOffs ?? []).map((t) => ({ name: t.name, area: '' })),
+    ];
+    return reviewTasks(parsed.tasks, areas, existing, today);
+  }, [parsed, areas, departments, tasks, oneOffs, today]);
 
-  if (!departments || !tasks || !routines) return null;
+  if (!departments || !tasks || !oneOffs || !routines) return null;
 
   const added = {
     opening: newSteps(parsed.opening, (routines.opening?.steps ?? []).map((s) => s.text)),
@@ -205,7 +215,7 @@ export function ImportSystemScreen() {
                   key={i}
                   on={isOn(`task-${i}`, !r.duplicate)}
                   title={r.name}
-                  detail={`${r.area} · ${scheduleLabel(r.timing)}`}
+                  detail={rowDetail(r, today, scheduleLabel)}
                   flags={r.duplicate ? ['Already on your plan', ...r.flags] : r.flags}
                   onToggle={(on) => toggle(`task-${i}`, on)}
                 />
