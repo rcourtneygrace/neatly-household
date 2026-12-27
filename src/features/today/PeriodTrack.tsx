@@ -1,4 +1,4 @@
-import { doneText, elapsed, paceText, resetText, timeLeftText, type PeriodTracker } from '../../domain/tracker';
+import { elapsed, resetText, timeLeftText, type PeriodTracker } from '../../domain/tracker';
 import './period-track.css';
 
 /** How much of the period has gone by, with a dot marking today */
@@ -14,10 +14,9 @@ function TimeBar({ value, label }: { value: number; label: string }) {
 }
 
 /**
- * How far along a week, month, season or year is, and how many of its tasks are done.
+ * How far along a week, month, season or year is, with a dot for today.
  */
 export function PeriodTrack({ p, showName = false }: { p: PeriodTracker; showName?: boolean }) {
-  const pace = paceText(p);
   return (
     <div className="ptrack">
       <p className="ptrack__top">
@@ -26,10 +25,6 @@ export function PeriodTrack({ p, showName = false }: { p: PeriodTracker; showNam
         <span className="ptrack__reset">{resetText(p)}</span>
       </p>
       <TimeBar value={elapsed(p)} label={`${Math.round(elapsed(p) * 100)}% of ${p.name.toLowerCase()} has gone by`} />
-      <p className="ptrack__bottom">
-        {doneText(p)}
-        {pace && ` · ${pace}`}
-      </p>
     </div>
   );
 }

@@ -91,32 +91,11 @@ export function timeLeftText(p: PeriodTracker): string {
   return `${Math.floor(d / 30.4)} months left`;
 }
 
-/** "Starts fresh Sunday", "Starts fresh January 1" */
+/** "Starts fresh every Sunday", "Starts fresh January 1" */
 export function resetText(p: PeriodTracker): string {
   const d = fromDay(p.resets);
-  if (p.cadence === 'weekly') return `Starts fresh ${p.daysLeft >= 7 ? 'next ' : ''}${WEEKDAYS[d.getDay()]}`;
+  if (p.cadence === 'weekly') return `Starts fresh every ${WEEKDAYS[d.getDay()]}`;
   return `Starts fresh ${d.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}`;
-}
-
-/** "2 of 6 done", "All 6 done", "Nothing set for this week" */
-export function doneText(p: PeriodTracker): string {
-  if (!p.total) return 'Nothing to do';
-  if (p.done >= p.total) return p.total === 1 ? 'Done' : `All ${p.total} done`;
-  return `${p.done} of ${p.total} done`;
-}
-
-/**
- * A gentle pace for what's left, or '' when nothing is: "About 1 a day", "About 2 a day",
- * "About 1 every 3 days", "About 1 every 2 weeks".
- */
-export function paceText(p: PeriodTracker): string {
-  const left = p.total - p.done;
-  if (left <= 0) return '';
-  if (left >= p.daysLeft) return `About ${Math.ceil(left / p.daysLeft)} a day`;
-  const every = Math.floor(p.daysLeft / left);
-  if (every === 1) return 'About 1 a day';
-  if (every < 14) return `About 1 every ${every} days`;
-  return `About 1 every ${Math.floor(every / 7)} weeks`;
 }
 
 /** How much of the period has gone by, 0 to 1 (today counts as gone by) */
