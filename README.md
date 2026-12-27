@@ -54,7 +54,7 @@ All data stays on the phone (IndexedDB). Every row has `id/createdAt/updatedAt/d
   only after a day the household was opened. Closing appears 60 minutes before the close time.
 - Today shows only today's list: tasks fixed for today (a set day that is today, or pushed there), Build Your Day
   picks (unfinished picks carry over as "Carried over") and daily tasks. Everything else is offered in Build Your Day:
-  weekly set days up to 2 days ahead, monthly up to 4, plus "every …" tasks and Priority (missed) ones, max 5 rows a step.
+  never weekly set-day tasks (they show up on their day), monthly set days up to 4 days ahead, plus "every …" tasks and Priority (missed) ones, max 5 rows a step.
 - Daily tasks have only their check: no actions sheet. Timing: Every day, Weekdays only or Weekends only
   (timingValue "weekdays"/"weekends"). They roll over as Priority only from a day they showed on.
 - The household's week: Plan Settings → Weekdays (businessHours.workDays, default Mon–Fri); the other days are its

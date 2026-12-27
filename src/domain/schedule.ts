@@ -422,10 +422,13 @@ export function buildToday(input: TodayInput): TodayView {
     }
     if (offer) {
       const due = offer.inst.due;
+      // A weekly task with a set day ("Laundry, Monday") simply shows up on that day: never offered ahead of it
+      const setDayWeekly = task.cadence === 'weekly' && !!due && !offer.priority;
       const near =
-        !due ||
+        !setDayWeekly &&
+        (!due ||
         offer.priority ||
-        (deep ? daysBetween(T, due) <= OFFER_DAYS[task.cadence] : daysBetween(T, due) >= 1 && daysBetween(T, due) <= OFFER_DAYS[task.cadence]);
+        (deep ? daysBetween(T, due) <= OFFER_DAYS[task.cadence] : daysBetween(T, due) >= 1 && daysBetween(T, due) <= OFFER_DAYS[task.cadence]));
       if (near) {
         offer.tag = deep ? deepTag(offer, T) : tagFor(offer, T);
         if (deep) offer.waited = waited(task, own, T);

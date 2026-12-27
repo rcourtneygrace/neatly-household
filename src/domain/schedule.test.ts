@@ -75,10 +75,11 @@ describe('Today\'s list and Build Your Day offers (Oct 15)', () => {
     expect(names(v.comingSoon.flatMap((g) => g.items))).toContain('Not yet');
   });
 
-  it('weekly set days are offered only up to 2 days ahead', () => {
+  it('weekly tasks with a set day are never offered ahead: they just show up on their day', () => {
     const sat = task({ name: 'Saturday job', timingMode: 'specific', timingValue: [6] }); // Oct 17, 2 days
     const sun = task({ name: 'Sunday job', timingMode: 'specific', timingValue: [0] }); // Oct 18, 3 days
-    expect(names(view([sat, sun]).offers)).toEqual(['Saturday job']);
+    const any = task({ name: 'Any day job' });
+    expect(names(view([sat, sun, any]).offers)).toEqual(['Any day job']);
   });
 
   it('unpicked tasks stay off Today and are offered; a missed window is offered as Priority with its date', () => {
@@ -147,7 +148,8 @@ describe('vacation mode', () => {
   it('windows that ended during the trip are not Priority after it', () => {
     const patio = task({ timingMode: 'specific', timingValue: [6], activeSince: LONG_AGO }); // Oct 10 in the trip
     expect(view([patio]).offers[0].priority).toBe(true);
-    expect(view([patio], [], { vacations: away }).offers[0].priority).toBe(false);
+    // Not Priority after the trip, and as a set-day weekly task it isn't offered: it waits for Saturday
+    expect(view([patio], [], { vacations: away }).offers).toHaveLength(0);
   });
   it('a pick from before the trip is not carried over after it', () => {
     const towels = task({});
